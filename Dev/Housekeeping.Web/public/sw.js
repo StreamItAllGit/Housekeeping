@@ -1,4 +1,4 @@
-const CACHE_NAME = 'housekeeping-shell-v0.2.0';
+const CACHE_NAME = 'housekeeping-shell-v0.2.1';
 const PRECACHE_URLS = [
   './',
   './manifest.webmanifest',

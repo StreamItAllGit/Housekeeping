@@ -1,6 +1,6 @@
 # Contributing to Housekeeping
 
-Thank you for your interest in contributing to **Housekeeping** (`v0.2.0` Beta, `MPL-2.0`). This guide covers repository hygiene, SDK setup, build/test commands, and pull request expectations.
+Thank you for your interest in contributing to **Housekeeping** (`v0.2.1` Beta, `MPL-2.0`). This guide covers repository hygiene, SDK setup, build/test commands, and pull request expectations.
 
 ---
 
@@ -26,9 +26,15 @@ Thank you for your interest in contributing to **Housekeeping** (`v0.2.0` Beta, 
 
 Compiled `Foundation` SDK assemblies are excluded from Git. Before building `.NET` targets locally:
 
-1. Check `sdkVersion` in `Dev/suite.manifest.json` (`0.5.3`, or fallback `0.5.2` when matching upstream GitHub Releases availability).
-2. Download the matching `Foundation-v<Version>.zip` archive from [`StreamItAllGit/Foundation` Releases](https://github.com/StreamItAllGit/Foundation/releases) (or run `sync_foundation_sdk.py --sync-consumer` when building alongside a local `Foundation` checkout).
-3. Extract `Foundation.*.dll` (`Foundation.Core.dll`, `Foundation.Installer.dll`, `Foundation.Launcher.dll`, `Foundation.Automation.dll`, plus accompanying XML/manifest files) into `Dev/lib/`.
+1. Check `sdkVersion` in `Dev/suite.manifest.json` (`0.5.3`, published on [`StreamItAllGit/Foundation` Releases](https://github.com/StreamItAllGit/Foundation/releases/tag/v0.5.3)).
+2. Download and extract `Foundation-v0.5.3.zip` into `Dev/lib/` (`Foundation.Core.dll`, `Foundation.Installer.dll`, `Foundation.Launcher.dll`, `Foundation.Automation.dll`, plus XML/manifest files):
+   ```powershell
+   gh release download v0.5.3 --repo StreamItAllGit/Foundation --pattern "Foundation-v0.5.3.zip" --dir "$env:TEMP"
+   Expand-Archive -Path "$env:TEMP\Foundation-v0.5.3.zip" -DestinationPath "$env:TEMP\FoundationSdk" -Force
+   New-Item -ItemType Directory -Path "Dev\lib" -Force | Out-Null
+   Copy-Item "$env:TEMP\FoundationSdk\Foundation.*" "Dev\lib\" -Force
+   ```
+   *(When developing alongside a local `Foundation` checkout, `sync_foundation_sdk.py --sync-consumer` populates `Dev/lib/` automatically.)*
 
 ---
 
@@ -57,8 +63,8 @@ Remove-Item Env:APP_ISOLATED_TEST
 ### Local Staging, Packaging & Stage 2 Verification
 
 ```powershell
-# Package Releases\v0.2.0\ and Releases\Latest\ (pass -SkipSigning when no local code-signing cert is installed)
-powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.ps1 -Version 0.2.0 -SkipSigning
+# Package Releases\v0.2.1\ and Releases\Latest\ (pass -SkipSigning when no local code-signing cert is installed)
+powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.ps1 -Version 0.2.1 -SkipSigning
 
 # Verify the TestAutomation build compiles cleanly
 dotnet build Dev\Housekeeping.slnx -c Release -p:HousekeepingTestAutomation=true -p:TreatWarningsAsErrors=true -nodeReuse:false

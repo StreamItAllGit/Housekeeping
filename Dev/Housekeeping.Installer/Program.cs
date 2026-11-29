@@ -18,7 +18,7 @@ namespace Housekeeping.Installer;
 
 public static class Program
 {
-    private const string FallbackVersion = "0.2.0";
+    private const string FallbackVersion = "0.2.1";
     private static readonly ConcurrentDictionary<string, Assembly> LoadedFoundationAssemblies = new(StringComparer.OrdinalIgnoreCase);
 
     static Program()

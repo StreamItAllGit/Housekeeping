@@ -120,29 +120,39 @@ namespace Housekeeping.Tests
                     : existingDataDir;
                 Directory.CreateDirectory(dataDir);
 
-                int port = GetFreeLoopbackPort();
-                var bridge = new FakeNativeDialogBridge();
                 string webRoot = ResolveServerWwwRoot();
+                for (int attempt = 0; attempt < 5; attempt++)
+                {
+                    int port = GetFreeLoopbackPort();
+                    var bridge = new FakeNativeDialogBridge();
+                    var app = HousekeepingServerHost.BuildWebApplication(
+                        Array.Empty<string>(),
+                        new HousekeepingServerOptions
+                        {
+                            PortOverride = port,
+                            BindLanOverride = false,
+                            CustomDataDirectory = dataDir,
+                            CustomWebRootPath = webRoot,
+                            StartBackgroundTimers = false,
+                            CustomGreenroomHttpClient = customGreenroomClient,
+                            CustomRemoteProxyHttpClient = customProxyClient,
+                            NativeDialogBridge = bridge
+                        });
 
-                var app = HousekeepingServerHost.BuildWebApplication(
-                    Array.Empty<string>(),
-                    new HousekeepingServerOptions
+                    try
                     {
-                        PortOverride = port,
-                        BindLanOverride = false,
-                        CustomDataDirectory = dataDir,
-                        CustomWebRootPath = webRoot,
-                        StartBackgroundTimers = false,
-                        CustomGreenroomHttpClient = customGreenroomClient,
-                        CustomRemoteProxyHttpClient = customProxyClient,
-                        NativeDialogBridge = bridge
-                    });
+                        await app.StartAsync();
+                        var runtime = app.Services.GetRequiredService<HousekeepingRuntimeContainer>();
+                        var auth = app.Services.GetRequiredService<TieredAuthService>();
+                        return new LiveServerHarness(dataDir, port, app, runtime, auth, bridge, deleteDataDirOnDispose);
+                    }
+                    catch (IOException) when (attempt < 4)
+                    {
+                        try { await app.DisposeAsync(); } catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[LiveServerHarness] Retry dispose ignored: {ex.Message}"); }
+                    }
+                }
 
-                await app.StartAsync();
-
-                var runtime = app.Services.GetRequiredService<HousekeepingRuntimeContainer>();
-                var auth = app.Services.GetRequiredService<TieredAuthService>();
-                return new LiveServerHarness(dataDir, port, app, runtime, auth, bridge, deleteDataDirOnDispose);
+                throw new InvalidOperationException("Failed to bind LiveServerHarness after 5 ephemeral port attempts.");
             }
 
             public async Task<AppConfig> FetchConfigAsync(string? cookieHeader = null, string? tokenHeader = null)
@@ -1309,6 +1319,47 @@ namespace Housekeeping.Tests
             Assert.True(tsDoc.RootElement.TryGetProperty("TailscaleAvailable", out _));
             Assert.True(tsDoc.RootElement.TryGetProperty("ServeConfigured", out _));
             Assert.True(tsDoc.RootElement.TryGetProperty("StatusMessage", out _));
+        }
+
+        [Fact]
+        public async Task MidShutdownQueueRun_RapidCompletionStress_NeverLeavesStaleCheckpointFile()
+        {
+            string sharedDataDir = Path.Combine(Path.GetTempPath(), $"hk3_cp_race_{Guid.NewGuid():N}");
+            Directory.CreateDirectory(sharedDataDir);
+            string cpPath = Path.Combine(sharedDataDir, "interrupted_run_checkpoint.json");
+
+            try
+            {
+                await using var server = await LiveServerHarness.StartAsync(existingDataDir: sharedDataDir, deleteDataDirOnDispose: false);
+                var cfg = server.Runtime.ConfigService.Config;
+                cfg.SetModuleAppWideEnabled(ModuleId.ProxyGenerator, true);
+                var job = ModuleCatalogService.CreateNewJobForModuleType(cfg, ModuleId.ProxyGenerator, "Fast Sync Job");
+                cfg.DefinedJobs = new List<HousekeepingJob> { job };
+                cfg.GetActiveQueue().Jobs = new List<HousekeepingJob> { job };
+                server.Runtime.ConfigService.Save();
+
+                server.Runtime.Orchestrator.CustomModuleExecutor = (ctx, _) =>
+                {
+                    ctx.Stats.Processed++;
+                    return Task.CompletedTask;
+                };
+
+                for (int i = 0; i < 15; i++)
+                {
+                    var (started, msg) = server.Runtime.Orchestrator.StartQueueRun(isDryRun: true);
+                    Assert.True(started, $"Iteration {i} failed to start: {msg}");
+
+                    var execTask = server.Runtime.Orchestrator.ActiveExecutionTask;
+                    if (execTask != null)
+                        await execTask.WaitAsync(TimeSpan.FromSeconds(5));
+
+                    Assert.False(File.Exists(cpPath), $"Stale checkpoint survived synchronous completion on iteration {i}.");
+                }
+            }
+            finally
+            {
+                TestCleanupHelper.TryDeleteDirectory(sharedDataDir);
+            }
         }
     }
 }

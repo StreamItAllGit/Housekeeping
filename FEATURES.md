@@ -1,6 +1,6 @@
 # Housekeeping — Feature Map & Code Registry
 
-> **Active Version:** `v0.2.0` (`2026-11-20`, `Foundation v0.5.3`, `MPL-2.0`, [`active.state`](active.state))  
+> **Active Version:** `v0.2.1` (`2026-11-29`, `Foundation v0.5.3`, `MPL-2.0`, [`active.state`](active.state))  
 > **Lifecycle Target:** Public Beta toward `v1.0.0` GA ([`ROADMAP.md`](ROADMAP.md))
 
 ---

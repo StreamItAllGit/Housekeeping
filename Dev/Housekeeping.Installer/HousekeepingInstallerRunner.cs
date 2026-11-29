@@ -82,7 +82,7 @@ internal static class HousekeepingInstallerRunner
         ProductName: "Housekeeping",
         DisplayName: "Housekeeping",
         Publisher: "StreamItAll",
-        Version: string.IsNullOrWhiteSpace(version) ? "0.2.0" : version.Trim(),
+        Version: string.IsNullOrWhiteSpace(version) ? "0.2.1" : version.Trim(),
         MainExecutableRelativePath: "Housekeeping.exe",
         Subtitle: "Clean Release Root (Housekeeping.exe + app\\, scripts\\, data\\, logs\\)",
         EmbeddedPayloadResourceName: EmbeddedPayloadName,
@@ -139,7 +139,7 @@ internal static class HousekeepingInstallerRunner
         {
             AppId = "housekeeping",
             DisplayName = "Housekeeping",
-            Version = string.IsNullOrWhiteSpace(version) ? "0.2.0" : version.Trim(),
+            Version = string.IsNullOrWhiteSpace(version) ? "0.2.1" : version.Trim(),
             Subtitle = "Clean Release Root (Housekeeping.exe + app\\, scripts\\, data\\, logs\\)",
             BrandAccentHex = "#F59E0B",
             DefaultInstallDir = defaultInstallDir,

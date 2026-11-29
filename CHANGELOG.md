@@ -8,10 +8,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ---
 
 ## [Unreleased]
-
+
+---
+
+## [0.2.1] - 2026-11-29
+
+### Fixed
+- **Serialized Interrupted-Checkpoint I/O (`PipelineOrchestratorService.cs`, `PipelineOrchestratorService.CancellationAndShutdown.cs`):**
+  - Added `_checkpointIoLock` around `PersistActiveCheckpointToDisk()`, `ClearInterruptedCheckpoint()`, and `FinalizeCheckpointAfterRun()` (`_checkpointIoLock -> _stateLock`), and persisted the initial checkpoint before launching the background worker task so rapid synchronous completions never leave stale `interrupted_run_checkpoint.json` files on disk.
+  - Added `MidShutdownQueueRun_RapidCompletionStress_NeverLeavesStaleCheckpointFile` and ephemeral loopback port retry in `LiveServerHarness.StartAsync` (`ServerAndOrchestratorTests.cs`).
 
 ### Changed
-- **Workspace Hygiene (`/clean` -- 2026-11-20)**: purged 17.00 MB of disposable caches.
+- **Documentation Dossier, GitHub Onboarding & Pages Assets (`Dev/docs/CHARTER.md`, `Dev/docs/DESIGN.md`, `README.md`, `CONTRIBUTING.md`, `.github/workflows/pages.yml`):**
+  - Authored `Dev/docs/CHARTER.md` and `Dev/docs/DESIGN.md`, synchronized Manual Shelf chapters (`ARCHITECTURE.md`, `INTERFACES.md`, `USER_GUIDE.md`, `OPERATIONS.md`, `OPERATIONS.E2ECoverage.md`, `OPERATIONS.InputPlaybook.md`), and wired `AGENTS.md`.
+  - Added plain-English capability outcomes, `Dev/assets/setup-wizard.png` visual preview (copied into `_site/assets/` by `pages.yml`), direct `v0.2.1` release links, inline SignPath policy links, and exact `Foundation v0.5.3` SDK setup commands.
+  - Purged 17.00 MB of disposable workspace caches during prior `/clean` hygiene pass (`2026-11-20`).
+
 ---
 
 ## [0.2.0] - 2026-11-20

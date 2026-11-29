@@ -970,12 +970,23 @@ namespace Housekeeping.Services
                         DetailText = "Queued..."
                     };
                 }
+            }
 
-                _activeExecutionTask = Task.Run(() => ExecutePipelineAsync(immutableRunConfig, queueId, queueName, jobsToRun, isDryRun, triggerSource, forceCloudResync, _activeRunCts.Token));
+            // Persist initial checkpoint before starting the worker task so synchronous completions cannot race initial disk write.
+            PersistActiveCheckpointToDisk();
+
+            lock (_stateLock)
+            {
+                if (_activeRunCts == null)
+                {
+                    _isRunning = false;
+                    return (false, "Pipeline cancelled before execution started.");
+                }
+                CancellationToken runToken = _activeRunCts.Token;
+                _activeExecutionTask = Task.Run(() => ExecutePipelineAsync(immutableRunConfig, queueId, queueName, jobsToRun, isDryRun, triggerSource, forceCloudResync, runToken));
             }
 
             StampQueueLastRunUtc(queueId, isDryRun);
-            PersistActiveCheckpointToDisk();
             BroadcastState();
             return (true, $"Started {(isDryRun ? "Dry Run" : "Run")} for '{queueName}' ({jobsToRun.Count} job(s)).");
         }

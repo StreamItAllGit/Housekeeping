@@ -68,7 +68,7 @@ jobs:
 
           assets_dst = SITE / "assets"
           assets_dst.mkdir(parents=True, exist_ok=True)
-          for src_dir in (ROOT / "Dev" / "Housekeeping.DesktopHost" / "Assets", ROOT / "Dev" / "Housekeeping.Web" / "public"):
+          for src_dir in (ROOT / "Dev" / "Housekeeping.DesktopHost" / "Assets", ROOT / "Dev" / "Housekeeping.Web" / "public", ROOT / "Dev" / "assets"):
               if src_dir.is_dir():
                   for item in src_dir.iterdir():
                       if item.is_file() and item.suffix.lower() in {".png", ".ico", ".svg"}:
@@ -147,7 +147,7 @@ jobs:
                   if mapped:
                       dest = f"./{mapped}" + (f"#{frag}" if frag else "")
                       return f"{prefix}{dest}{suffix}"
-                  if resolved_rel.startswith("Dev/Housekeeping.DesktopHost/Assets/") or resolved_rel.startswith("Dev/Housekeeping.Web/public/"):
+                  if resolved_rel.startswith("Dev/Housekeeping.DesktopHost/Assets/") or resolved_rel.startswith("Dev/Housekeeping.Web/public/") or resolved_rel.startswith("Dev/assets/"):
                       return f"{prefix}./assets/{Path(resolved_rel).name}{suffix}"
                   if not resolved_rel.startswith(".."):
                       dest = f"{repo_url}/blob/{branch}/{resolved_rel}" + (f"#{frag}" if frag else "")
@@ -156,6 +156,7 @@ jobs:
               cleaned = re.sub(r"(\]\()([^)\s]+)(\))", _repl, cleaned)
               cleaned = re.sub(r'src="Dev/Housekeeping\.DesktopHost/Assets/([^"]+)"', r'src="./assets/\1"', cleaned)
               cleaned = re.sub(r'src="Dev/Housekeeping\.Web/public/([^"]+)"', r'src="./assets/\1"', cleaned)
+              cleaned = re.sub(r'src="Dev/assets/([^"]+)"', r'src="./assets/\1"', cleaned)
               return cleaned
 
           CSS = """

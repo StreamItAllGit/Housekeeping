@@ -1,7 +1,7 @@
 # Housekeeping — Technical Architecture & Engineering Manual
 
 - **Document:** `ARCHITECTURE.md` (Technical Manual 1 of 4)
-- **Active Build Version:** `v0.2.0` (`Foundation v0.5.3`, Universal SemVer `PATCH+1`)
+- **Active Build Version:** `v0.2.1` (`Foundation v0.5.3`, Universal SemVer `PATCH+1`)
 - **Application Archetype:** System Tray Companion Daemon & Local/Suite Web Host ([Housekeeping.DesktopHost](../Housekeeping.DesktopHost/Housekeeping.DesktopHost.csproj) + [Housekeeping.Server](../Housekeeping.Server/Housekeeping.Server.csproj))
 - **Runtime Stack:** .NET 8.0 (`net8.0-windows` / `net8.0` C# 12) · ASP.NET Core Minimal APIs + SignalR (`:5178`) · WinForms System Tray + Disposable WebView2 Standalone Window · `Foundation v0.5.3` (`Core`, `Installer`, `Launcher`, `Automation` Debug-only) · React 19 + TypeScript + Vite 6 SPA (`base: './'`) · Atomic Copy-on-Write JSON State Persistence (`Schema v4`) · `7z.exe` + `HandBrakeCLI.exe` + `rclone.exe` + `hbd.exe` + runtime-resolved `MediaInfo.dll`
 
@@ -181,7 +181,7 @@ Housekeeping persists all runtime state via per-caller atomic copy-on-write JSON
 | `<DataDir>\history.json` | JSON (`List<RunHistoryEntry>`) | [ConfigService.cs](../Housekeeping.Core/Services/ConfigService.cs) | Prepends newest run at index `0`; trims to `MaxHistoryEntries`. |
 | `<DataDir>\compliance_reports.json` | JSON (`List<ComplianceReportItem>`) | [ComplianceReportService.cs](../Housekeeping.Core/Services/ComplianceReportService.cs) | `_syncLock` + `AtomicWriteAllText`; deterministic key `"{console}|{fullPath}"`; preserves `Ignored` status. |
 | `<DataDir>\pending_swaps.json` | JSON (`List<PendingSwapItem>`) | [PendingSwapService.cs](../Housekeeping.Core/Services/PendingSwapService.cs) | `_lock` + `AtomicWriteAllText`; tracks `.partial` encodes awaiting exclusive destination handle release. |
-| `<DataDir>\interrupted_run_checkpoint.json` | JSON (`InterruptedRunCheckpoint`) | [PipelineOrchestratorService.CancellationAndShutdown.cs](../Housekeeping.Core/Services/PipelineOrchestratorService.CancellationAndShutdown.cs) | Preserved on `InitiateGracefulShutdownAbort()`; deleted on clean finish or explicit `StopActiveRun()`. |
+| `<DataDir>\interrupted_run_checkpoint.json` | JSON (`InterruptedRunCheckpoint`) | [PipelineOrchestratorService.CancellationAndShutdown.cs](../Housekeeping.Core/Services/PipelineOrchestratorService.CancellationAndShutdown.cs) | Serialized via `_checkpointIoLock -> _stateLock` (initial write before worker `Task.Run`); preserved on `InitiateGracefulShutdownAbort()`, deleted on clean finish or explicit `StopActiveRun()`. |
 | `<DataDir>\.hk_cookie_secret.key` | 32-byte hex secret | [TieredAuthService.cs](../Housekeeping.Server/Security/TieredAuthService.cs) | Migrated atomically out of legacy `logs\` with strict ACLs; `logs\` copy deleted. |
 | `<DataDir>\rclone\` | `rclone.conf`, `bisync\`, `cache\` | [ProcessRunnerService.cs](../Housekeeping.Core/Services/ProcessRunnerService.cs) + 3 callers | Isolates `RCLONE_CONFIG`, `--workdir`, `--cache-dir`, and `RCLONE_CACHE_DIR` from host `%LOCALAPPDATA%\rclone\`. |
 | `<LogsDir>\telemetry_heartbeat.json` | JSON (`TelemetryHeartbeatDto`) | [SystemPerformanceTelemetryService.cs](../Housekeeping.Core/Services/SystemPerformanceTelemetryService.cs) | Atomic `.tmp` swap every **10s** active / **30s** idle for `Mother` supervision. |

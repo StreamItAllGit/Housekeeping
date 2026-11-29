@@ -1,7 +1,7 @@
 # Housekeeping — Interfaces, REST API, SignalR & File Contracts Manual
 
 - **Document:** `INTERFACES.md` (Technical Manual 4 of 4)
-- **Active Build Version:** `v0.2.0` (`Foundation v0.5.3`)
+- **Active Build Version:** `v0.2.1` (`Foundation v0.5.3`)
 - **HTTP & SignalR Base URL:** `http://127.0.0.1:5178` · Suite Subpath: `http://127.0.0.1:5100/app/housekeeping/` · Tailscale Serve HTTPS: `https://<node>.<tailnet>.ts.net`
 - **Primary Source Anchors:** [HousekeepingApiEndpoints.cs](../Housekeeping.Server/Endpoints/HousekeepingApiEndpoints.cs) · [HousekeepingApiEndpoints.MotherAndQr.cs](../Housekeeping.Server/Endpoints/HousekeepingApiEndpoints.MotherAndQr.cs) · [HousekeepingHub.cs](../Housekeeping.Server/Hubs/HousekeepingHub.cs) · [TieredAuthService.cs](../Housekeeping.Server/Security/TieredAuthService.cs) · [HashSidecarService.cs](../Housekeeping.Core/Services/HashSidecarService.cs)
 

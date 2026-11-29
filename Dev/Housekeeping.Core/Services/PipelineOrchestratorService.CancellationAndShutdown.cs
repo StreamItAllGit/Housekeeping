@@ -16,6 +16,7 @@ namespace Housekeeping.Services
     public sealed partial class PipelineOrchestratorService
     {
         private CancellationTokenSource? _activeJobCts;
+        private readonly object _checkpointIoLock = new();
 
         public bool StopCurrentJob()
         {
@@ -182,37 +183,43 @@ namespace Housekeeping.Services
 
         private void PersistActiveCheckpointToDisk()
         {
-            InterruptedRunCheckpoint? copy;
-            lock (_stateLock)
+            lock (_checkpointIoLock)
             {
-                if (_activeCheckpoint == null) return;
-                _activeCheckpoint.UpdatedAtUtc = DateTime.UtcNow;
-                _activeCheckpoint.PendingRuns = _pendingRuns.Select(ClonePendingRun).ToList();
-                _activeCheckpoint.PendingChainedQueueIds = ExtractPendingQueueIdsLocked();
-                copy = CloneCheckpoint(_activeCheckpoint);
-            }
+                InterruptedRunCheckpoint? copy;
+                lock (_stateLock)
+                {
+                    if (_activeCheckpoint == null) return;
+                    _activeCheckpoint.UpdatedAtUtc = DateTime.UtcNow;
+                    _activeCheckpoint.PendingRuns = _pendingRuns.Select(ClonePendingRun).ToList();
+                    _activeCheckpoint.PendingChainedQueueIds = ExtractPendingQueueIdsLocked();
+                    copy = CloneCheckpoint(_activeCheckpoint);
+                }
 
-            if (copy == null) return;
-            try
-            {
-                ConfigService.AtomicWriteAllText(InterruptedCheckpointFilePath, JsonSerializer.Serialize(copy, ConfigService.JsonOptions));
+                if (copy == null) return;
+                try
+                {
+                    ConfigService.AtomicWriteAllText(InterruptedCheckpointFilePath, JsonSerializer.Serialize(copy, ConfigService.JsonOptions));
+                }
+                catch (Exception ex) { Debug.WriteLine($"[PipelineOrchestratorService] PersistActiveCheckpointToDisk ignored: {ex.Message}"); }
             }
-            catch (Exception ex) { Debug.WriteLine($"[PipelineOrchestratorService] PersistActiveCheckpointToDisk ignored: {ex.Message}"); }
         }
 
         private void ClearInterruptedCheckpoint()
         {
-            lock (_stateLock)
+            lock (_checkpointIoLock)
             {
-                _activeCheckpoint = null;
-                _recoverableInterruptedRun = null;
+                lock (_stateLock)
+                {
+                    _activeCheckpoint = null;
+                    _recoverableInterruptedRun = null;
+                }
+                try
+                {
+                    string path = InterruptedCheckpointFilePath;
+                    if (File.Exists(path)) File.Delete(path);
+                }
+                catch (Exception ex) { Debug.WriteLine($"[PipelineOrchestratorService] ClearInterruptedCheckpoint ignored: {ex.Message}"); }
             }
-            try
-            {
-                string path = InterruptedCheckpointFilePath;
-                if (File.Exists(path)) File.Delete(path);
-            }
-            catch (Exception ex) { Debug.WriteLine($"[PipelineOrchestratorService] ClearInterruptedCheckpoint ignored: {ex.Message}"); }
         }
 
         public void DismissInterruptedRun()
@@ -224,24 +231,27 @@ namespace Housekeeping.Services
 
         private void FinalizeCheckpointAfterRun(bool cancelledOrDisposed)
         {
-            bool preserve;
-            lock (_stateLock)
+            lock (_checkpointIoLock)
             {
-                preserve = cancelledOrDisposed && !_userRequestedExplicitStop && _activeCheckpoint != null;
-            }
-
-            if (preserve)
-            {
-                PersistActiveCheckpointToDisk();
+                bool preserve;
                 lock (_stateLock)
                 {
-                    _recoverableInterruptedRun = CloneCheckpoint(_activeCheckpoint);
-                    _activeCheckpoint = null;
+                    preserve = cancelledOrDisposed && !_userRequestedExplicitStop && _activeCheckpoint != null;
                 }
-            }
-            else
-            {
-                ClearInterruptedCheckpoint();
+
+                if (preserve)
+                {
+                    PersistActiveCheckpointToDisk();
+                    lock (_stateLock)
+                    {
+                        _recoverableInterruptedRun = CloneCheckpoint(_activeCheckpoint);
+                        _activeCheckpoint = null;
+                    }
+                }
+                else
+                {
+                    ClearInterruptedCheckpoint();
+                }
             }
         }
 

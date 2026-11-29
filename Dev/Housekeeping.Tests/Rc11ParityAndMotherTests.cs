@@ -287,7 +287,7 @@ namespace Housekeeping.Tests
 
             Assert.Equal(2, root.GetProperty("schemaVersion").GetInt32());
             Assert.Equal("housekeeping", root.GetProperty("appId").GetString());
-            Assert.Equal("0.2.0", root.GetProperty("version").GetString());
+            Assert.Equal("0.2.1", root.GetProperty("version").GetString());
             Assert.Equal("0.5.3", root.GetProperty("sdkVersion").GetString());
             Assert.Equal("0.3.0", root.GetProperty("minSuiteVersion").GetString());
             Assert.Equal(JsonValueKind.Array, root.GetProperty("workerArgs").ValueKind);
@@ -304,7 +304,7 @@ namespace Housekeeping.Tests
         [Fact]
         public async Task LegacyInstallCleanup_CopyNonDestructive_AndDescriptor_AlignWithMotherSuite()
         {
-            var descriptor = Housekeeping.Installer.HousekeepingInstallerRunner.ResolveEffectiveDescriptor("0.2.0");
+            var descriptor = Housekeeping.Installer.HousekeepingInstallerRunner.ResolveEffectiveDescriptor("0.2.1");
             Assert.Equal("Housekeeping", descriptor.ProductName);
             Assert.Equal("StreamItAll", descriptor.StudioName);
             Assert.Equal("mother", descriptor.SuiteName, ignoreCase: true);

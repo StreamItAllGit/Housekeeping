@@ -6,22 +6,30 @@
 
 Automated Windows storage hygiene, multi-tier media transcoding, archive compliance, cryptographic bit-rot auditing, cloud synchronization, and game library automation.
 
-[![Version](https://img.shields.io/badge/version-v0.2.0--beta-f59e0b?style=flat-square)](https://github.com/StreamItAllGit/Housekeeping/releases)
+[![Version](https://img.shields.io/badge/version-v0.2.1--beta-f59e0b?style=flat-square)](https://github.com/StreamItAllGit/Housekeeping/releases/tag/v0.2.1)
 [![License](https://img.shields.io/badge/license-MPL--2.0-10b981?style=flat-square)](LICENSE)
 [![Runtime](https://img.shields.io/badge/runtime-.NET%208-512BD4?style=flat-square)](https://dotnet.microsoft.com/download/dotnet/8.0)
-[![Platform](https://img.shields.io/badge/platform-Windows%20x64-0ea5e9?style=flat-square)](https://github.com/StreamItAllGit/Housekeeping/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-0ea5e9?style=flat-square)](https://github.com/StreamItAllGit/Housekeeping/releases/tag/v0.2.1)
 [![CI Build & Tests](https://github.com/StreamItAllGit/Housekeeping/actions/workflows/ci.yml/badge.svg)](https://github.com/StreamItAllGit/Housekeeping/actions/workflows/ci.yml)
 [![Release & SignPath](https://github.com/StreamItAllGit/Housekeeping/actions/workflows/release.yml/badge.svg)](https://github.com/StreamItAllGit/Housekeeping/actions/workflows/release.yml)
 
 </div>
 
-> **Beta Status (Pre-1.0 — `v0.2.0`):** Housekeeping `v0.2.0` is a Pre-1.0 public beta release (`active.state`). Core 8-module pipeline automation, `Mother` reverse-proxy subpath embedding (`/app/housekeeping/`), `rclone` and sandbox path containment, and 4-Drive Sandbox E2E verification are active while `Foundation` SDK convergence and granular configuration hardening continue toward `v1.0.0`.
+> **Beta Status (Pre-1.0 — `v0.2.1` Pre-release):** Housekeeping `v0.2.1` is a Pre-1.0 public beta release ([download `v0.2.1`](https://github.com/StreamItAllGit/Housekeeping/releases/tag/v0.2.1)). Core 8-module pipeline automation, `Mother` reverse-proxy subpath embedding (`/app/housekeeping/`), `rclone` and sandbox path containment, serialized checkpoint recovery, and 4-Drive Sandbox E2E verification are active while `Foundation` SDK convergence and granular configuration hardening continue toward `v1.0.0`.
 
 ---
 
 ## 1. What It Is & Core Capabilities
 
+- **Compress raw video captures safely:** Build editing proxies, HEVC/AV1 archives, and `144p`–`4K` streaming tiers while verifying exclusive file locks before replacing `.partial` encodes.
+- **Verify NAS & archive integrity without full extraction:** Audit `.7z` collections, generate `.hash` sidecars, and detect bit-rot across media and game storage pools.
+- **Automate `rclone` & Humble mirrors from one tray workstation:** Schedule cloud syncs, library downloads, and custom scripts locally—or manage queues from your phone over Tailscale Serve HTTPS.
+
 **Housekeeping** is a persistent Windows system tray daemon and local/Tailnet web workstation built on `.NET 8` (ASP.NET Core Kestrel + SignalR + WinForms System Tray + Disposable WebView2) and a React 19 + TypeScript + Vite 6 Progressive Web App (PWA). It executes unattended pipelines across local drives, NAS/SMB shares, and cloud remotes while coordinating disk access safely with companion applications.
+
+<div align="center">
+  <img src="Dev/assets/setup-wizard.png" alt="Housekeeping v0.2.1 Setup Wizard" width="540" />
+</div>
 
 ### 8 Automation Modules & Core Engine
 - **Unattended Queue & Job Orchestrator:** Schedule independent named queues (`PendingRuns` FIFO queue), chain follow-up jobs, inspect live SignalR logs in a drag-resizable terminal, separate `Stop Current Job` from `Stop Entire Queue`, and preserve `interrupted_run_checkpoint.json` across graceful shutdowns and upgrades.
@@ -36,7 +44,7 @@ Automated Windows storage hygiene, multi-tier media transcoding, archive complia
 ## 2. Quickstart, Releases & Runtime CLI
 
 ### End-User Installation (`Windows x64`)
-1. Download **`Housekeeping-Setup-v0.2.0-win-x64.exe`** or **`Housekeeping-v0.2.0-win-x64-Portable.zip`** from [GitHub Releases](https://github.com/StreamItAllGit/Housekeeping/releases) and verify against `SHA256SUMS.txt`.
+1. Download **`Housekeeping-Setup-v0.2.1-win-x64.exe`** or **`Housekeeping-v0.2.1-win-x64-Portable.zip`** from the [`v0.2.1` Pre-release](https://github.com/StreamItAllGit/Housekeeping/releases/tag/v0.2.1) (or browse [all releases](https://github.com/StreamItAllGit/Housekeeping/releases)) and verify against `SHA256SUMS.txt`.
 2. Run the installer (`%LOCALAPPDATA%\Programs\StreamItAll\Mother\Housekeeping\` default target, or customize via `--install-dir`, `--suite-dir`, `--profile lightweight|full|custom`, and opt-in `--migrate-legacy`).
 3. Launch `Housekeeping.exe` (root launcher shim delegating to `app\Housekeeping.exe`) to open the disposable WebView2 desktop window or browse to `http://127.0.0.1:5178`.
 
@@ -46,9 +54,13 @@ git clone https://github.com/StreamItAllGit/Housekeeping.git
 cd Housekeeping
 
 # 1. Populate pinned Foundation v0.5.3 SDK assemblies into Dev\lib\ (see CONTRIBUTING.md)
+gh release download v0.5.3 --repo StreamItAllGit/Foundation --pattern "Foundation-v0.5.3.zip" --dir "$env:TEMP"
+Expand-Archive -Path "$env:TEMP\Foundation-v0.5.3.zip" -DestinationPath "$env:TEMP\FoundationSdk" -Force
+New-Item -ItemType Directory -Path "Dev\lib" -Force | Out-Null
+Copy-Item "$env:TEMP\FoundationSdk\Foundation.*" "Dev\lib\" -Force
+
 # 2. Install, typecheck, and build the React 19 + TypeScript SPA
 npm --prefix Dev\Housekeeping.Web ci
-npx --prefix Dev\Housekeeping.Web tsc --noEmit
 npm --prefix Dev\Housekeeping.Web run build
 node Dev\scripts\verify_ui_hints.mjs
 
@@ -57,8 +69,8 @@ $env:APP_ISOLATED_TEST = "1"
 dotnet test Dev\Housekeeping.slnx -c Release -p:TreatWarningsAsErrors=true -nodeReuse:false
 Remove-Item Env:APP_ISOLATED_TEST
 
-# 4. Stage & package 7-file Releases\v0.2.0\ + Releases\Latest\ bundle
-powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.ps1 -Version 0.2.0 -SkipSigning
+# 4. Stage & package 7-file Releases\v0.2.1\ + Releases\Latest\ bundle
+powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.ps1 -Version 0.2.1 -SkipSigning
 ```
 
 ### Runtime & Diagnostic CLI Flags
@@ -85,7 +97,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.
 
 - **4-Folder Project Layout:**
   - `Archive/` — Cold compressed version snapshots (`.7z`).
-  - `Builds/` — Local compiled Clean Release Root staging directories (`Builds/v0.2.0/`, containing `Housekeeping.exe`, `app/`, `scripts/`).
+  - `Builds/` — Local compiled Clean Release Root staging directories (`Builds/v0.2.1/`, containing `Housekeeping.exe`, `app/`, `scripts/`).
   - `Dev/` — Source solutions (`Housekeeping.Core`, `Housekeeping.Server`, `Housekeeping.DesktopHost`, `Housekeeping.Launcher`, `Housekeeping.Installer`, `Housekeeping.Web`, `Housekeeping.Tests`), config templates (`Dev/config/settings.example.json`), VS Code workspace (`Dev/Housekeeping.code-workspace`), and technical manuals (`Dev/docs/`).
   - `Releases/` — 7-file end-user release bundles (`Housekeeping-Setup-v<Ver>-win-x64.exe`, `Housekeeping-v<Ver>-win-x64-Portable.zip`, `README.md`, `FEATURES.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `SHA256SUMS.txt`) NTFS-hardlinked in `Releases/Latest/`.
 - **Persistence & Containment:** Atomic per-caller `{pid}.{guid}.tmp` copy-on-write JSON persistence (`settings.json` `ConfigVersion = 4`, `history.json`, `compliance_reports.json`, `pending_swaps.json`, `interrupted_run_checkpoint.json`), 20-snapshot rollback history (`backups/config_snapshots/`), cookie signing secret strictly in `<dataDir>\.hk_cookie_secret.key`, and isolated `<dataDir>\rclone\` config/work/cache paths.
@@ -110,14 +122,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.
 
 ## Code Signing Policy
 
-Free code signing provided by SignPath.io, certificate by SignPath Foundation.
+Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
 - **Authors:** Repository contributors and maintainers ([`@StreamItAllGit`](https://github.com/StreamItAllGit))
 - **Reviewers:** Repository maintainers ([`@StreamItAllGit`](https://github.com/StreamItAllGit))
 - **Approvers:** Repository owners ([`@StreamItAllGit`](https://github.com/StreamItAllGit))
 - **Privacy Policy:** This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
-
-See [SignPath.io](https://signpath.io/) and [SignPath Foundation](https://signpath.org/) for program details.
 
 ---
 

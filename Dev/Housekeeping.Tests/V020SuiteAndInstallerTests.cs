@@ -34,7 +34,7 @@ namespace Housekeeping.Tests
             using var za = new ZipArchive(fs, ZipArchiveMode.Create);
             WriteZipEntry(za, "Housekeeping.exe", "launcher-stub");
             WriteZipEntry(za, "app/Housekeeping.exe", "app-stub");
-            WriteZipEntry(za, "app/version.txt", "0.2.0");
+            WriteZipEntry(za, "app/version.txt", "0.2.1");
             return zipPath;
         }
 
@@ -55,10 +55,10 @@ namespace Housekeeping.Tests
             try
             {
                 var asm = typeof(HousekeepingInstallerRunner).Assembly;
-                Assert.Equal(0, HousekeepingInstallerRunner.Run(["--version"], "0.2.0", asm));
+                Assert.Equal(0, HousekeepingInstallerRunner.Run(["--version"], "0.2.1", asm));
 
                 string validZip = CreateValidTestPayloadZip(root);
-                Assert.Equal(0, HousekeepingInstallerRunner.Run(["--verify", "--payload", validZip], "0.2.0", asm));
+                Assert.Equal(0, HousekeepingInstallerRunner.Run(["--verify", "--payload", validZip], "0.2.1", asm));
 
                 string suiteDir = Path.Combine(root, "Mother");
                 string installFull = Path.Combine(suiteDir, "Housekeeping");
@@ -66,7 +66,7 @@ namespace Housekeeping.Tests
                 string logsFull = Path.Combine(root, "logs_full");
                 int rcFull = HousekeepingInstallerRunner.Run(
                     ["--silent", "--no-shortcuts", "--no-launch", "--profile", "full", "--suite-dir", suiteDir, "--install-dir", installFull, "--data-dir", dataFull, "--log-dir", logsFull, "--payload", validZip],
-                    "0.2.0",
+                    "0.2.1",
                     asm);
                 Assert.Equal(0, rcFull);
                 Assert.True(File.Exists(Path.Combine(installFull, "Housekeeping.exe")));
@@ -75,7 +75,7 @@ namespace Housekeeping.Tests
                 string installLight = Path.Combine(root, "light");
                 int rcLight = HousekeepingInstallerRunner.Run(
                     ["--silent", "--no-shortcuts", "--no-launch", "--profile", "lightweight", "--install-dir", installLight, "--data-dir", Path.Combine(root, "data_light"), "--log-dir", Path.Combine(root, "logs_light"), "--payload", validZip],
-                    "0.2.0",
+                    "0.2.1",
                     asm);
                 Assert.Equal(0, rcLight);
 
@@ -89,7 +89,7 @@ namespace Housekeeping.Tests
                 string installSlip = Path.Combine(root, "nest", "slip");
                 int rcSlip = HousekeepingInstallerRunner.Run(
                     ["--silent", "--no-shortcuts", "--no-launch", "--install-dir", installSlip, "--data-dir", Path.Combine(root, "data_slip"), "--log-dir", Path.Combine(root, "logs_slip"), "--payload", zipSlipZip],
-                    "0.2.0",
+                    "0.2.1",
                     asm);
                 Assert.NotEqual(0, rcSlip);
                 Assert.False(File.Exists(Path.Combine(root, escapeMarker)));
@@ -99,7 +99,7 @@ namespace Housekeeping.Tests
                 File.WriteAllText(corruptZip, "tampered-not-a-zip-archive");
                 int rcCorrupt = HousekeepingInstallerRunner.Run(
                     ["--silent", "--no-shortcuts", "--no-launch", "--install-dir", Path.Combine(root, "corrupt"), "--data-dir", Path.Combine(root, "data_corrupt"), "--log-dir", Path.Combine(root, "logs_corrupt"), "--payload", corruptZip],
-                    "0.2.0",
+                    "0.2.1",
                     asm);
                 Assert.NotEqual(0, rcCorrupt);
             }

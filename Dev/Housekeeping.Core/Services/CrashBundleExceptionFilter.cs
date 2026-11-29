@@ -44,7 +44,7 @@ namespace Housekeeping.Services
 
     public static class CrashBundleExceptionFilter
     {
-        public const string DefaultFallbackVersion = "0.2.0";
+        public const string DefaultFallbackVersion = "0.2.1";
 
         private static readonly string[] DisconnectMessageMarkers =
         {

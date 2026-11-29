@@ -7,20 +7,20 @@
   "containerTier": "Tier A (4-Folder)",
   "ecosystemTier": "Tier2_SisterApp",
   "appArchetype": "SIS",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "activeMilestone": "0.2.0",
   "goalMajorVersion": "1.0.0",
   "stateChangedDate": "2026-11-02",
-  "lastVersionDate": "2026-11-20",
+  "lastVersionDate": "2026-11-29",
   "productionSubpath": "StreamItAll\\Mother\\Housekeeping",
   "supersededBy": null,
   "isPublicRepo": true,
   "requireHumanReviewBeforePush": true,
   "tasklistDetailLevel": 3,
   "openTaskCount": 13,
-  "completedTaskCount": 11,
+  "completedTaskCount": 12,
   "projectLead": "Stream",
-  "openReportCount": 4,
+  "openReportCount": 1,
   "gates": {
     "isGate0ScopePassed": true,
     "isGate1PlanPassed": true,
@@ -38,6 +38,6 @@
     "secretEnvKey": "DISCORD_WEBHOOK_FOUNDATION",
     "autoPostOnRelease": true
   },
-  "notes": "Housekeeping v0.2.0 Public Beta shipped publicly on GitHub (scrubbed history via git-filter-repo, HealthPercent=100, GitHub Pages enabled, v0.2.0 --prerelease with 7 verified SingleSetup7 assets, cold Archive\\v0.2.0.7z, and Discord /post sent). Next: v0.3.0 (Dual-Installer, Foundation.Sidecars/@foundation/ui, settings*.json/DPAPI, quarantine/SQLite WAL).",
-  "updatedAtUtc": "2026-11-28T20:21:00.000Z"
+  "notes": "Housekeeping v0.2.1 Public Beta patch shipped via /fleetSweep: serialized interrupted-checkpoint disk I/O (_checkpointIoLock) before worker Task.Run + ephemeral test-port retry (198/198 tests, 0 warnings; Stage 2 E2E 9/9 surfaces, hostDiff=0), recovered Drive git ref conflict, authored Dev\\docs\\CHARTER.md & DESIGN.md, and polished README/Pages onboarding. Next (awaiting Stream MINOR sign-off): v0.3.0 (Dual-Installer, Foundation.Sidecars/@foundation/ui, settings*.json/DPAPI, quarantine/SQLite WAL).",
+  "updatedAtUtc": "2026-11-29T19:42:30.000Z"
 }

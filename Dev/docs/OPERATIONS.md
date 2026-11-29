@@ -151,13 +151,13 @@ Powered by `Foundation.Installer.StandardInstallerHost` and `installer.manifest.
 
 ### 6.1 Build & 7-File Transition Packaging (`build_installer.ps1`)
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.ps1 -Version 0.2.0
+powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.ps1 -Version 0.2.1
 # Add -SkipSigning if no local Authenticode certificate is present
 ```
 1. Restores/builds `Housekeeping.Web` (`npm ci`, `npm run build` with `base: './'`) into `Dev\Housekeeping.Server\wwwroot\`.
-2. Publishes `DesktopHost`, `Server`, and `RootLauncherHost` `Launcher` into `Builds\v0.2.0\` (`app\LICENSE`, `app\suite.manifest.json`, `app\config\settings.example.json`, `app\version.txt`, `scripts\` — zero `AGENTS.md`, zero PDBs, zero `Foundation.Automation.*` in Release).
+2. Publishes `DesktopHost`, `Server`, and `RootLauncherHost` `Launcher` into `Builds\v0.2.1\` (`app\LICENSE`, `app\suite.manifest.json`, `app\config\settings.example.json`, `app\version.txt`, `scripts\` — zero `AGENTS.md`, zero PDBs, zero `Foundation.Automation.*` in Release).
 3. Scans staged payloads for PII/tokens/secrets, compiles `Housekeeping.Installer` (`StandardInstallerHost` + compressed Foundation `.dll.gz` streams), and signs executables when signing is enabled.
-4. Packages strictly 7 files into NTFS-hardlinked `Releases\v0.2.0\` and `Releases\Latest\` (`Housekeeping-Setup-v0.2.0-win-x64.exe`, `Housekeeping-v0.2.0-win-x64-Portable.zip`, `README.md`, `FEATURES.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `SHA256SUMS.txt`) plus `.7z` archives (4-folder layout only).
+4. Packages strictly 7 files into NTFS-hardlinked `Releases\v0.2.1\` and `Releases\Latest\` (`Housekeeping-Setup-v0.2.1-win-x64.exe`, `Housekeeping-v0.2.1-win-x64-Portable.zip`, `README.md`, `FEATURES.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `SHA256SUMS.txt`) plus `.7z` archives (4-folder layout only).
 
 ### 6.2 Production Deployment, Rollback & Stage 2 Sandbox E2E
 > **Production Deployment Safety:** Never deploy `-nightly` or `-test` builds to live production directories, and never stop or overwrite a live production instance without explicit operator approval.
@@ -167,7 +167,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.
 & "<InstallRoot>\scripts\backup-now.bat"
 
 # 2. Silent install/upgrade (add --migrate-legacy only when migrating a legacy flat install)
-.\Housekeeping-Setup-v0.2.0-win-x64.exe --silent --suite-dir "%LOCALAPPDATA%\Programs\StreamItAll\Mother" --profile full --launch
+.\Housekeeping-Setup-v0.2.1-win-x64.exe --silent --suite-dir "%LOCALAPPDATA%\Programs\StreamItAll\Mother" --profile full --launch
 
 # 3. Verify health & CLI doctor
 .\Housekeeping.exe --doctor --data-dir "<InstallRoot>\data" --log-dir "<InstallRoot>\logs"

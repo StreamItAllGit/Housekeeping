@@ -3,7 +3,7 @@
   "schemaVersion": 2,
   "manifestType": "installer-manifest",
   "appId": "housekeeping",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "updatedAtUtc": "2026-11-20T11:15:00.000Z",
   "displayName": "Housekeeping",
   "publisher": "StreamItAll",

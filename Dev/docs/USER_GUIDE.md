@@ -1,7 +1,7 @@
 # Housekeeping — End-User Manual & Complete UI Guide
 
 - **Document:** `USER_GUIDE.md` (Technical Manual 2 of 4)
-- **Active Build Version:** `v0.2.0`
+- **Active Build Version:** `v0.2.1`
 - **Default Desktop UI:** Disposable Edge WebView2 Standalone Window (`DefaultDesktopLaunchMode: "StandaloneWindow"`) + System Tray Companion (`http://127.0.0.1:5178`) or embedded inside `Mother` at `/app/housekeeping/`
 - **Remote / Mobile UI:** LAN Web Browser (`http://<host>:5178`) & Tailscale Serve HTTPS PWA (`https://<node>.<tailnet>.ts.net` with offline QR pairing)
 
@@ -26,7 +26,7 @@
 ## 2. Install, Upgrade & Uninstall
 
 ### 2.1 Installing or Upgrading with the Setup Wizard
-1. Download **`Housekeeping-Setup-v0.2.0-win-x64.exe`** (or **`Housekeeping-v0.2.0-win-x64-Portable.zip`**) from GitHub Releases (`Releases\Latest\`).
+1. Download **`Housekeeping-Setup-v0.2.1-win-x64.exe`** (or **`Housekeeping-v0.2.1-win-x64-Portable.zip`**) from GitHub Releases (`Releases\Latest\`).
 2. **Welcome, Profile & Target Location:** Choose a profile (`lightweight`, `full` default, or `custom`) and install path. Fresh installations default to `%LOCALAPPDATA%\Programs\StreamItAll\Mother\Housekeeping\` (or pass `--suite-dir` / custom folder).
 3. **Optional Legacy Migration (`--migrate-legacy`):** If upgrading from an older standalone flat directory, enable legacy migration to copy existing `data\` state safely and retire legacy `Housekeeping_Watchdog` Scheduled Tasks.
 4. **Automatic State & Checkpoint Preservation:** If Housekeeping is already running, the installer triggers a graceful daemon shutdown (`InitiateGracefulShutdownAbort`), preserving active `data\interrupted_run_checkpoint.json` and `Up Next` queue runs, preserves `data\settings.json`, `.hk_cookie_secret.key`, `rclone\`, `history.json`, `compliance_reports.json`, `dats\`, `manifests\`, `backups\`, and `logs\`, updates `app\` binaries, seeds `data\settings.example.json` if missing, and relaunches cleanly.
@@ -34,13 +34,13 @@
 ### 2.2 Unattended / CLI Installer Commands
 ```powershell
 # Verify embedded payload SHA-256 integrity without writing to disk
-.\Housekeeping-Setup-v0.2.0-win-x64.exe --verify
+.\Housekeeping-Setup-v0.2.1-win-x64.exe --verify
 
 # Silent install or upgrade under default Mother suite umbrella and launch
-.\Housekeeping-Setup-v0.2.0-win-x64.exe --silent --suite-dir "$env:LOCALAPPDATA\Programs\StreamItAll\Mother" --profile full --launch
+.\Housekeeping-Setup-v0.2.1-win-x64.exe --silent --suite-dir "$env:LOCALAPPDATA\Programs\StreamItAll\Mother" --profile full --launch
 
 # Silent install with opt-in legacy migration from an older flat install
-.\Housekeeping-Setup-v0.2.0-win-x64.exe --silent --migrate-legacy --launch
+.\Housekeeping-Setup-v0.2.1-win-x64.exe --silent --migrate-legacy --launch
 
 # Uninstall binaries while preserving data\ and logs\
 .\Housekeeping-Setup-v0.2.0-win-x64.exe --uninstall --install-dir "$env:LOCALAPPDATA\Programs\StreamItAll\Mother\Housekeeping"

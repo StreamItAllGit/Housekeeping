@@ -65,7 +65,7 @@ namespace Housekeeping.Tests
             Assert.True(CrashBundleExceptionFilter.IsBenignBackgroundException(wrapped));
             Assert.True(CrashBundleExceptionFilter.IsBenignBackgroundException(agg));
             Assert.True(CrashBundleExceptionFilter.IsBenignBackgroundException(hre));
-            Assert.Equal("0.2.0", CrashBundleExceptionFilter.DefaultFallbackVersion);
+            Assert.Equal("0.2.1", CrashBundleExceptionFilter.DefaultFallbackVersion);
 
             string logsDir = Path.Combine(Path.GetTempPath(), "hk_crash_sup_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(logsDir);
