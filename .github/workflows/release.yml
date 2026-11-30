@@ -85,6 +85,13 @@ jobs:
             Copy-Item (Join-Path $tmpSdk "sdk-manifest.json") "Dev/lib/sdk-manifest.json" -Force
           }
 
+          # Hosted runners have no sibling Foundation checkout; expose the SDK's bundled release tools.
+          $toolsDir = Join-Path $tmpSdk "tools"
+          if (-not (Test-Path -LiteralPath (Join-Path $toolsDir "build_release_universal.py"))) {
+            throw "Foundation SDK v$sdkVer is missing tools/build_release_universal.py"
+          }
+          "FOUNDATION_TOOLS_DIR=$toolsDir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Build SPA, verify UI hints & run isolated .NET tests
         run: |
           npm --prefix Dev/Housekeeping.Web ci
