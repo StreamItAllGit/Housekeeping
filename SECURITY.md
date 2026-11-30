@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Housekeeping is currently in Pre-1.0 Public Beta (`v0.2.0`). Security fixes target the active `0.2.x` release branch and upcoming milestones.
+Housekeeping is currently in Pre-1.0 Public Beta (`v0.2.1`). Security fixes target the active `0.2.x` release branch and upcoming milestones.
 
 | Version | Status | Notes |
 | :--- | :---: | :--- |
