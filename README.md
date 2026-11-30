@@ -11,7 +11,7 @@ Automated Windows storage hygiene, multi-tier media transcoding, archive complia
 [![Runtime](https://img.shields.io/badge/runtime-.NET%208-512BD4?style=flat-square)](https://dotnet.microsoft.com/download/dotnet/8.0)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0ea5e9?style=flat-square)](https://github.com/StreamItAllGit/Housekeeping/releases/tag/v0.2.1)
 [![CI Build & Tests](https://github.com/StreamItAllGit/Housekeeping/actions/workflows/ci.yml/badge.svg)](https://github.com/StreamItAllGit/Housekeeping/actions/workflows/ci.yml)
-[![Release & SignPath](https://github.com/StreamItAllGit/Housekeeping/actions/workflows/release.yml/badge.svg)](https://github.com/StreamItAllGit/Housekeeping/actions/workflows/release.yml)
+[![Release](https://github.com/StreamItAllGit/Housekeeping/actions/workflows/release.yml/badge.svg)](https://github.com/StreamItAllGit/Housekeeping/actions/workflows/release.yml)
 
 </div>
 
@@ -122,7 +122,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.
 
 ## Code Signing Policy
 
-Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+Release builds are currently signed locally, not by a public certificate authority, so Windows SmartScreen may show an "unknown publisher" prompt. Verify downloads against the `SHA256SUMS.txt` published with each release. Trusted organization code signing will be added once the publishing studio is formally established.
 
 - **Authors:** Repository contributors and maintainers ([`@StreamItAllGit`](https://github.com/StreamItAllGit))
 - **Reviewers:** Repository maintainers ([`@StreamItAllGit`](https://github.com/StreamItAllGit))
