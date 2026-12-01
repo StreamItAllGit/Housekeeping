@@ -45,28 +45,28 @@ Housekeeping feels like a calm, industrial control room with warm amber telemetr
 
 | ID | Department | 1 Accountable Lead | Delegated Sub-Duties & Helpers |
 | :--- | :--- | :--- | :--- |
-| `DEP-01` | Executive Vision & Governance (`EXEC`) | Stream | Ops rollup (Nora); legal/policy compliance (Dean) |
-| `DEP-02` | Project Management & Scheduling (`PM`) | Stream | Cross-project schedule & task graph (Nora); milestone scope (Tessa) |
-| `DEP-03` | Research, R&D & Prior Art (`RND`) | Julian | Ecosystem parity research (Tessa); feasibility checks (Pland) |
-| `DEP-04` | Product & Game Design (`DESIGN`) | Stream | Living design spec (Tessa); systems architecture (Pland) |
+| `DEP-01` | Executive Vision & Governance (`EXEC`) | Stream | Portfolio ops rollup & compliance prep (Miles) |
+| `DEP-02` | Project Management & Scheduling (`PM`) | Stream | Milestone pacing & state parity (Miles) |
+| `DEP-03` | Research, R&D & Prior Art (`RND`) | Miles | Genre/product direction & greenlight calls (Stream) |
+| `DEP-04` | Product & Game Design (`DESIGN`) | Stream | Living DESIGN*.md stewardship & systems math (Miles) |
 | `DEP-05` | World, Narrative & Copy (`NARRATIVE`) | N/A — Systems utility with technical manuals rather than fictional narrative | — |
-| `DEP-06` | Visual Art & Brand (`ART`) | Milo | App icons & visual assets (Devv); taste sign-off (Stream) |
+| `DEP-06` | Visual Art & Brand (`ART`) | Stream | Asset pipelines, lossless renders & budgets (Miles) |
 | `DEP-07` | Audio & AV Signal (`AUDIO`) | N/A — No audio synthesis or playback pipeline | — |
-| `DEP-08` | UI/UX & Controls (`UX`) | Tessa | React PWA layout & CSS hints (Devv); Stage 2 UI verification (Julian); copy trim (Rowan) |
-| `DEP-09` | Systems & Software Architecture (`ARCH`) | Pland | Gate 1 architecture & boundary review (Dean); prototype spikes (Devv) |
-| `DEP-10` | Core Engineering & Builds (`ENG`) | Devv | Contract clarification (Pland); Gate 2 standards compliance (Dean) |
-| `DEP-11` | Data, Schemas & Persistence (`DATA`) | Dean | Config & checkpoint schema design (Pland); atomic JSON/SQLite implementation (Devv) |
-| `DEP-12` | Performance & Optimization (`PERF`) | Rowan | Stage 2 perf baselines (Julian); hot-path implementation (Devv) |
-| `DEP-13` | Quality Assurance & Testing (`QA`) | Inspecter | Stage 2 4-Drive Sandbox E2E (Julian); isolated xUnit fixtures (Devv) |
-| `DEP-14` | Security, Clean-Room & Bible Gates (`SEC_GOV`) | Dean | Static & 2-tier log sweeps (Inspecter); public-safe doc scrub (Tessa) |
-| `DEP-15` | Release Engineering & Packaging (`REL`) | Devv | Release notes & changelog sync (Tessa); installer smoke checks (Inspecter) |
-| `DEP-16` | Documentation & Knowledge (`DOCS`) | Tessa | Architecture & API manual accuracy (Devv); plans (Pland); task graph (Nora) |
-| `DEP-17` | Website & Storefronts (`WEB_STORE`) | Tessa | GitHub Pages static site workflow (Devv); screenshots (Milo) |
-| `DEP-18` | Marketing, Positioning & PR (`MKT`) | Simon | README onboarding hook & SEO positioning (Tessa); copy trim (Rowan) |
-| `DEP-19` | Socials, Community & Merch (`SOC_COMM`) | Milo | Devlog voice purity (Rowan); GitHub issue triage (Inspecter) |
-| `DEP-20` | Pre-Launch Analysis & Readiness (`PRE_LAUNCH`) | Nora | Parity & readiness checks (Inspecter); release policy gates (Dean) |
-| `DEP-21` | Post-Launch Analysis & Live Support (`POST_LAUNCH`) | Rowan | Crash bundle & 2-tier log triage (Inspecter); patch scheduling (Nora) |
-| `DEP-22` | Legal, Finance & Business Ops (`BIZ_LEGAL`) | Dean | MPL-2.0, third-party notices & SignPath policy docs (Tessa); sign-off (Stream) |
+| `DEP-08` | UI/UX & Controls (`UX`) | Miles | Layout, feel & accessibility sign-off (Stream) |
+| `DEP-09` | Systems & Software Architecture (`ARCH`) | Miles | Architectural scope & boundary review (Stream) |
+| `DEP-10` | Core Engineering & Builds (`ENG`) | Miles | Zero-warning 250/400/600 SLOC builds; milestone sign-off (Stream) |
+| `DEP-11` | Data, Schemas & Persistence (`DATA`) | Miles | Schema collision /grill-me decisions (Stream) |
+| `DEP-12` | Performance & Optimization (`PERF`) | Miles | Target hardware & performance budget sign-off (Stream) |
+| `DEP-13` | Quality Assurance & Testing (`QA`) | Miles | Stage 2 Sandbox E2E & 2-tier logs; v1.0.0 playtest sign-off (Stream) |
+| `DEP-14` | Security, Clean-Room & Bible Gates (`SEC_GOV`) | Miles | Public visibility flips & exception sign-off (Stream) |
+| `DEP-15` | Release Engineering & Packaging (`REL`) | Miles | Release push approval on gated/public repos (Stream) |
+| `DEP-16` | Documentation & Knowledge (`DOCS`) | Miles | Root Quartet, Manual Shelf & manual Notion syncs (Stream) |
+| `DEP-17` | Website & Storefronts (`WEB_STORE`) | Miles | Storefront pricing & reveal approval (Stream) |
+| `DEP-18` | Marketing, Positioning & PR (`MKT`) | Miles | Trailers, positioning & Reveal Gate sign-off (Stream) |
+| `DEP-19` | Socials, Community & Merch (`SOC_COMM`) | Miles | Explicit publish/blast & merch SKU approval (Stream) |
+| `DEP-20` | Pre-Launch Analysis & Readiness (`PRE_LAUNCH`) | Miles | Final launch Go/No-Go decision (Stream) |
+| `DEP-21` | Post-Launch Analysis & Live Support (`POST_LAUNCH`) | Miles | Minor/major roadmap prioritization (Stream) |
+| `DEP-22` | Legal, Finance & Business Ops (`BIZ_LEGAL`) | Miles | Bank/payout execution, filings & legal signatures (Stream) |
 
 ## 8. Amendment Policy
 This charter guides scoping, planning, and implementation. Any conflict between a proposed feature and these boundaries must be flagged explicitly before modifying code; changing core principles or non-goals requires Stream's approval.

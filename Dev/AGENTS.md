@@ -5,8 +5,8 @@
 - **Install Paths (Read-Only in Dev):** `%LOCALAPPDATA%\Programs\StreamItAll\Mother\Housekeeping\` (default suite install) or custom `--install-dir` / `--suite-dir`; human review gate (`requireHumanReviewBeforePush: true`) before any push or live deployment.
 
 ## Root Docs & State
-- [README.md](README.md) | [FEATURES.md](FEATURES.md) | [ROADMAP.md](ROADMAP.md) | [CHANGELOG.md](CHANGELOG.md)
-- [SECURITY.md](SECURITY.md) | [CONTRIBUTING.md](CONTRIBUTING.md) | [LICENSE](LICENSE) | [active.state](active.state)
+- [README.md](../README.md) | [FEATURES.md](docs/FEATURES.md) | [ROADMAP.md](docs/ROADMAP.md) | [CHANGELOG.md](../CHANGELOG.md)
+- [SECURITY.md](SECURITY.md) | [CONTRIBUTING.md](CONTRIBUTING.md) | [LICENSE](../LICENSE) | [active.state](../active.state)
 
 ## Technical Manuals & Engineering (`Dev/docs/`)
 - **Charter & Design:** [CHARTER.md](Dev/docs/CHARTER.md) | [DESIGN.md](Dev/docs/DESIGN.md)

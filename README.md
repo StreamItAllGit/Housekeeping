@@ -106,11 +106,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.
 
 ## 4. Documentation & Community
 
-- **Feature Map & Code Registry:** [FEATURES.md](FEATURES.md)
-- **Strategic Roadmap & Milestones:** [ROADMAP.md](ROADMAP.md)
+- **Feature Map & Code Registry:** [FEATURES.md](Dev/docs/FEATURES.md)
+- **Strategic Roadmap & Milestones:** [ROADMAP.md](Dev/docs/ROADMAP.md)
 - **Version History Ledger:** [CHANGELOG.md](CHANGELOG.md)
-- **Security Policy:** [SECURITY.md](SECURITY.md)
-- **Contributing Guide:** [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Security Policy:** [SECURITY.md](.github/SECURITY.md)
+- **Contributing Guide:** [CONTRIBUTING.md](.github/CONTRIBUTING.md)
 - **Code of Conduct:** [.github/CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md)
 - **Technical Manuals (`Dev/docs/`):**
   - [User Guide](Dev/docs/USER_GUIDE.md) — Setup wizard, 8 modules, UI views, mobile PWA, Tailscale QR, and troubleshooting FAQ

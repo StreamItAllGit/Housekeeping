@@ -13,7 +13,7 @@ Deliver a 100% unattended, network-resilient, zero-data-loss media workstation, 
 
 ## 2. Active In-Dev Milestone (`v0.3.0` Next — Shipped Public Beta `v0.2.1`)
 
-- **Version:** `v0.2.1` (`2026-11-29` — see [`CHANGELOG.md`](CHANGELOG.md#021---2026-11-29))
+- **Version:** `v0.2.1` (`2026-11-29` — see [`CHANGELOG.md`](../../CHANGELOG.md#021---2026-11-29))
 - **Upstream Baseline:** `Foundation v0.5.3` (`Foundation.Installer`, `Foundation.Launcher`, `Foundation.Core`, `Foundation.Automation`) and `Mother v0.3.0` subpath proxy compatibility
 
 ### Completed `v0.2.0` – `v0.2.1` Deliverables
@@ -114,12 +114,12 @@ v0.2.0 (Shipped Public Beta)
 
 | Version | Date | Headline Achievement | Reference |
 | :--- | :---: | :--- | :--- |
-| **`v0.2.1`** | `2026-11-29` | Patch reliability & dossier release: serialized interrupted-checkpoint disk I/O (`_checkpointIoLock`) before worker task launch, ephemeral test-port retry in `LiveServerHarness`, `.git\refs\heads` duplicate ref recovery, `Dev/docs/CHARTER.md` & `DESIGN.md`, and `README.md` / `pages.yml` GitHub polish. | [`CHANGELOG.md`](CHANGELOG.md#021---2026-11-29) |
-| **`v0.2.0`** | `2026-11-20` | Public Beta launch: `Foundation v0.5.3` suite installer (`StandardInstallerHost` + `RootLauncherHost`) & 7-file transition bundle, `Mother` `/app/housekeeping/` subpath proxy + offline SVG QR, `logs\`->`data\` cookie secret migration, Socket `10054` & SMB push lock fixes, 3-caller `rclone` containment, `MediaInfoNativeResolver`, `--doctor`, Two-Build Stage 2 4-Drive Sandbox E2E, and public GitHub polish (`SECURITY.md`, `CONTRIBUTING.md`, CI/SignPath/Pages). | [`CHANGELOG.md`](CHANGELOG.md#020---2026-11-20) |
-| **`v0.1.12-hf.1`** | `2026-11-15` | Retired legacy external test harness, standardized `--data-dir`/`--config`/`--log-dir`/`--port`/`--tray-only` (`APP_ISOLATED_TEST=1`), passing `183/183` Release xUnit tests. | [`CHANGELOG.md`](CHANGELOG.md#0112-hf1---2026-11-15) |
-| **`v0.1.12`** | `2026-11-11` | 5-pillar audit remediation (`BUG-01..06`), dual-mode Stop Job vs Stop Queue (`CORE-07`), 4-pillar Sister-App Coexistence Bridge (`FLEET-01..02`, `.coexistence.json` v2, `.hklock`), 4-mode `.hash` + `.archive_hashes.json`, Module 4 decoupling, resizable terminal (`UI-05`), drive strip + mobile bottom nav + 2-line hints (`UI-06`), and `183/183` tests. | [`CHANGELOG.md`](CHANGELOG.md#0112---2026-11-11) |
-| **`v0.1.11`** (`1.0.0-rc.11-hf.2`) | `2026-11-02` | Universal SemVer `0.1.x` transition, Clean Release Root `data\` containment (`MigrateLegacyRootStateIfPresent`), `app\` metadata containment, and default Standalone WebView2 window (`Schema v4`). | [`CHANGELOG.md`](CHANGELOG.md#0111-universal-semver-transition-from-100-rc11-hf2---2026-11-02) |
-| **`v1.0.0-rc.1` – `rc.11`** | `2026-10-28` – `2026-11-02` | Decoupled Kestrel + SignalR + React 19 PWA architecture, Tailscale Serve HTTPS, FIFO `PendingRuns` queue, monotonic UTC scheduler, `PendingSwapService`, crash bundles, WinForms installer, and Universal Media Manifest Bit Rot Auditor. | [`CHANGELOG.md`](CHANGELOG.md) |
+| **`v0.2.1`** | `2026-11-29` | Patch reliability & dossier release: serialized interrupted-checkpoint disk I/O (`_checkpointIoLock`) before worker task launch, ephemeral test-port retry in `LiveServerHarness`, `.git\refs\heads` duplicate ref recovery, `Dev/docs/CHARTER.md` & `DESIGN.md`, and `README.md` / `pages.yml` GitHub polish. | [`CHANGELOG.md`](../../CHANGELOG.md#021---2026-11-29) |
+| **`v0.2.0`** | `2026-11-20` | Public Beta launch: `Foundation v0.5.3` suite installer (`StandardInstallerHost` + `RootLauncherHost`) & 7-file transition bundle, `Mother` `/app/housekeeping/` subpath proxy + offline SVG QR, `logs\`->`data\` cookie secret migration, Socket `10054` & SMB push lock fixes, 3-caller `rclone` containment, `MediaInfoNativeResolver`, `--doctor`, Two-Build Stage 2 4-Drive Sandbox E2E, and public GitHub polish (`SECURITY.md`, `CONTRIBUTING.md`, CI/SignPath/Pages). | [`CHANGELOG.md`](../../CHANGELOG.md#020---2026-11-20) |
+| **`v0.1.12-hf.1`** | `2026-11-15` | Retired legacy external test harness, standardized `--data-dir`/`--config`/`--log-dir`/`--port`/`--tray-only` (`APP_ISOLATED_TEST=1`), passing `183/183` Release xUnit tests. | [`CHANGELOG.md`](../../CHANGELOG.md#0112-hf1---2026-11-15) |
+| **`v0.1.12`** | `2026-11-11` | 5-pillar audit remediation (`BUG-01..06`), dual-mode Stop Job vs Stop Queue (`CORE-07`), 4-pillar Sister-App Coexistence Bridge (`FLEET-01..02`, `.coexistence.json` v2, `.hklock`), 4-mode `.hash` + `.archive_hashes.json`, Module 4 decoupling, resizable terminal (`UI-05`), drive strip + mobile bottom nav + 2-line hints (`UI-06`), and `183/183` tests. | [`CHANGELOG.md`](../../CHANGELOG.md#0112---2026-11-11) |
+| **`v0.1.11`** (`1.0.0-rc.11-hf.2`) | `2026-11-02` | Universal SemVer `0.1.x` transition, Clean Release Root `data\` containment (`MigrateLegacyRootStateIfPresent`), `app\` metadata containment, and default Standalone WebView2 window (`Schema v4`). | [`CHANGELOG.md`](../../CHANGELOG.md#0111-universal-semver-transition-from-100-rc11-hf2---2026-11-02) |
+| **`v1.0.0-rc.1` – `rc.11`** | `2026-10-28` – `2026-11-02` | Decoupled Kestrel + SignalR + React 19 PWA architecture, Tailscale Serve HTTPS, FIFO `PendingRuns` queue, monotonic UTC scheduler, `PendingSwapService`, crash bundles, WinForms installer, and Universal Media Manifest Bit Rot Auditor. | [`CHANGELOG.md`](../../CHANGELOG.md) |
 
 ---
 

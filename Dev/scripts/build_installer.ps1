@@ -100,7 +100,7 @@ function Convert-ToSanitizedReleaseMarkdown {
     $txt = [regex]::Replace($txt, "$filePrefix[^\s\)]+", '')
     $txt = [regex]::Replace($txt, "(?i)$dLead" + "Proj" + "ects$sep" + "Personal$sep" + "Housekeeping[\\/]*", '')
     $txt = [regex]::Replace($txt, "(?i)$dLead" + "Proj" + "ects$sep" + "In" + "stallers[\\/]*", 'the Housekeeping Releases bundle ')
-    $txt = [regex]::Replace($txt, "(?i)$dLead" + "Proj" + "ects$sep" + "SharedLibs$sep", 'Foundation SDK ')
+    $txt = [regex]::Replace($txt, "(?i)$dLead" + "Proj" + "ects$sep" + "_?SharedLibs$sep", 'Foundation SDK ')
     $txt = [regex]::Replace($txt, "(?i)$dLead" + "Proj" + "ects$sep", '')
     $txt = [regex]::Replace($txt, "(?i)$dLead" + "Prog" + "rams$sep(?:Housekeeping[\\/]*)?", '%LOCALAPPDATA%\Programs\StreamItAll\Mother\Housekeeping\')
     $txt = [regex]::Replace($txt, "(?i)$cLead" + "Us" + "ers$sep[^\\/\s)]+[\\/]*", '%USERPROFILE%\')
@@ -147,7 +147,7 @@ function Resolve-BuildReleaseTool {
     if (-not [string]::IsNullOrWhiteSpace($env:FOUNDATION_TOOLS_DIR)) { $candidates.Add((Join-Path $env:FOUNDATION_TOOLS_DIR "build_release_universal.py")) }
     if ((Split-Path -Leaf $projectsRoot) -ieq $expectedProjectsLeaf) {
         $candidates.Add((Join-Path $projectsRoot "Personal\Foundation\Dev\tools\build_release_universal.py"))
-        $candidates.Add((Join-Path $projectsRoot "SharedLibs\Foundation\v0.5.3\tools\build_release_universal.py"))
+        $candidates.Add((Join-Path $projectsRoot "_SharedLibs\Foundation\v0.5.3\tools\build_release_universal.py"))
     }
     $gitCommon = (& git -C $projectRoot rev-parse --git-common-dir 2>$null | Out-String).Trim()
     if (-not [string]::IsNullOrWhiteSpace($gitCommon)) {

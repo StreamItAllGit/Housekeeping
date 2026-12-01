@@ -8,7 +8,7 @@
   "ecosystemTier": "Tier2_SisterApp",
   "appArchetype": "SIS",
   "version": "0.2.1",
-  "activeMilestone": "0.2.0",
+  "activeMilestone": "0.2.2",
   "goalMajorVersion": "1.0.0",
   "stateChangedDate": "2026-11-02",
   "lastVersionDate": "2026-11-29",
@@ -18,9 +18,9 @@
   "requireHumanReviewBeforePush": true,
   "tasklistDetailLevel": 3,
   "openTaskCount": 13,
-  "completedTaskCount": 12,
+  "completedTaskCount": 18,
   "projectLead": "Stream",
-  "openReportCount": 1,
+  "openReportCount": 0,
   "gates": {
     "isGate0ScopePassed": true,
     "isGate1PlanPassed": true,
@@ -39,5 +39,7 @@
     "autoPostOnRelease": true
   },
   "notes": "Housekeeping v0.2.1 Public Beta patch shipped via /fleetSweep: serialized interrupted-checkpoint disk I/O (_checkpointIoLock) before worker Task.Run + ephemeral test-port retry (198/198 tests, 0 warnings; Stage 2 E2E 9/9 surfaces, hostDiff=0), recovered Drive git ref conflict, authored Dev\\docs\\CHARTER.md & DESIGN.md, and polished README/Pages onboarding. Next (awaiting Stream MINOR sign-off): v0.3.0 (Dual-Installer, Foundation.Sidecars/@foundation/ui, settings*.json/DPAPI, quarantine/SQLite WAL).",
-  "updatedAtUtc": "2026-11-29T19:42:30.000Z"
+  "updatedAtUtc": "2026-12-01T05:03:37.000Z",
+  "projectRole": "product",
+  "projectCluster": "Mother Suite"
 }
