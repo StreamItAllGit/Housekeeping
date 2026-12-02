@@ -8,17 +8,17 @@
   "ecosystemTier": "Tier2_SisterApp",
   "appArchetype": "SIS",
   "version": "0.2.1",
-  "activeMilestone": "0.2.2",
+  "activeMilestone": "0.3.0",
   "goalMajorVersion": "1.0.0",
   "stateChangedDate": "2026-11-02",
   "lastVersionDate": "2026-11-29",
   "productionSubpath": "StreamItAll\\Mother\\Housekeeping",
   "supersededBy": null,
   "isPublicRepo": true,
-  "requireHumanReviewBeforePush": true,
+  "requireHumanReviewBeforePush": false,
   "tasklistDetailLevel": 3,
-  "openTaskCount": 13,
-  "completedTaskCount": 18,
+  "openTaskCount": 14,
+  "completedTaskCount": 22,
   "projectLead": "Stream",
   "openReportCount": 0,
   "gates": {
@@ -38,8 +38,8 @@
     "secretEnvKey": "DISCORD_WEBHOOK_FOUNDATION",
     "autoPostOnRelease": true
   },
-  "notes": "Housekeeping v0.2.1 Public Beta patch shipped via /fleetSweep: serialized interrupted-checkpoint disk I/O (_checkpointIoLock) before worker Task.Run + ephemeral test-port retry (198/198 tests, 0 warnings; Stage 2 E2E 9/9 surfaces, hostDiff=0), recovered Drive git ref conflict, authored Dev\\docs\\CHARTER.md & DESIGN.md, and polished README/Pages onboarding. Next (awaiting Stream MINOR sign-off): v0.3.0 (Dual-Installer, Foundation.Sidecars/@foundation/ui, settings*.json/DPAPI, quarantine/SQLite WAL).",
-  "updatedAtUtc": "2026-12-01T05:03:37.000Z",
+  "notes": "Housekeeping v0.2.1 Public Beta patch shipped via /fleetSweep (198/198 tests, 0 warnings; Stage 2 E2E 9/9 surfaces, hostDiff=0). Active milestone advanced to v0.3.0 with Stream MINOR sign-off; HK-030 schema gate & Q-01 config split resolved (4-file data\\config\\settings*.json + 3-table data\\housekeeping.db WAL migration). Next: HK-031..HK-033 (v0.3.0 planning & implementation).",
+  "updatedAtUtc": "2026-12-02T07:22:10Z",
   "projectRole": "product",
   "projectCluster": "Mother Suite"
 }

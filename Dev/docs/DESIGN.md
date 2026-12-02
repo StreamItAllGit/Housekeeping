@@ -2,8 +2,8 @@
 
 **Archetype:** `DESKTOP_SUITE` *(Mixins: `TOOL_DAEMON`, `WEB_MOBILE_EXT`)*  
 **Status:** `Active Living Spec`  
-**Current Baseline:** `v0.2.1` · **Active Design Target:** `v0.2.1` *(Next Minor Target: `v0.3.0`)*  
-**Last Updated:** 2026-11-29  
+**Current Baseline:** `v0.2.1` · **Active Design Target:** `v0.3.0`  
+**Last Updated:** 2026-12-02  
 **Charter Anchor:** [CHARTER.md](CHARTER.md)
 
 ---
@@ -18,7 +18,7 @@
   4. **Full Observability:** Every control displays concise 2-line hover tooltips, `--doctor` emits machine-readable health JSON, and SignalR streams live coalesced logs to a drag-resizable dual-pane terminal.
 
 ## 2. Creative Boundaries & Hard Non-Goals
-> This living document captures the full product design on paper; milestone phasing (`v0.2.x`, `v0.3.0`, `v0.4.0`, `v1.0.0` GA, `v1.1.0–v2.0.0`) lives in [ROADMAP.md](../../ROADMAP.md).
+> This living document captures the full product design on paper; milestone phasing (`v0.2.x`, `v0.3.0`, `v0.4.0`, `v1.0.0` GA, `v1.1.0–v2.0.0`) lives in [ROADMAP.md](ROADMAP.md).
 - **Full-Vision Design on Paper:** Progresses from single-host 8-module orchestration (`v0.2.x`), through `Foundation` SDK convergence, granular `data\config\settings*.json` + DPAPI secrets, and soft-delete quarantine + SQLite WAL (`v0.3.0`) and `.NET 10 LTS` modularization (`v0.4.0`), up to distributed `hk-worker` clusters, resumable chunked WAN transfers, scheduled pool scrubbing, and FastMCP integration (`v1.1.0–v2.0.0`).
 - **Hard Non-Goals (Charter Alignment):** Never bundles copyrighted ROMs/media/DATs, never embeds sibling app UIs directly, and never exposes raw shell execution to unauthenticated remote callers.
 
@@ -28,7 +28,7 @@
 | Domain / Topic | Maturity | Target Version | Document | Summary |
 | :--- | :--- | :--- | :--- | :--- |
 | **Desktop & Suite Shell, 8 Modules & Coexistence** | `Implemented` | `v0.2.1` | [DESIGN.md](DESIGN.md) | Tray/WebView2 host, `Mother` subpath PWA, 8 modules, checkpoint recovery, `.hklock`/`.hash` coexistence. |
-| **SDK Convergence, Granular Config & Quarantine** | `Draft` | `v0.3.0` | [DESIGN.md](DESIGN.md) | `Foundation.Sidecars`/`@foundation/ui`, `camelCase` `v5` `data\config\`, `secrets.dpapi`, `data\quarantine\` + SQLite WAL. |
+| **SDK Convergence, Granular Config & Quarantine** | `Schema-Gated` | `v0.3.0` | [DESIGN.md](DESIGN.md) | `Foundation.Sidecars`/`@foundation/ui`, 4-file `camelCase` `v5` `data\config\settings*.json`, `secrets.dpapi`, `data\quarantine\` + 3-table SQLite WAL (`housekeeping.db`). |
 
 ## 4. Core Product Design (`DESKTOP_SUITE` + `TOOL_DAEMON` + `WEB_MOBILE_EXT`)
 
@@ -44,7 +44,9 @@
 
 ### C. Conceptual Data Model & Security Boundaries (`v0.2.x` -> `v0.3.0`)
 - **`v0.2.x` Baseline Persistence:** Atomic `{target}.{pid}.{guid}.tmp` copy-on-write JSON (`settings.json` `ConfigVersion = 4`, `history.json`, `compliance_reports.json`, `pending_swaps.json`, `interrupted_run_checkpoint.json`), 20-snapshot `backups\config_snapshots\`, `<dataDir>\.hk_cookie_secret.key` with strict ACLs, and `<dataDir>\rclone\` isolation.
-- **`v0.3.0` Target Persistence:** Migrate to `camelCase` `v5` `data\config\settings*.json`, DPAPI-encrypted `data\secrets.dpapi`, quota-managed `data\quarantine\quarantine.manifest.json`, and SQLite WAL (`data\housekeeping.db` with `VACUUM INTO` hot backups).
+- **`v0.3.0` Target Persistence (Schema-Gated):**
+  - **4-File `v5` `camelCase` Config Split (`data\config\`):** `settings.json` (core app, UI `layout`, `themeMode`, `density`, `webServer`, `greenroomIntegration`, `toolPaths`, `remoteNodes`, `secretVaultPath`), `settings.notifications.json` (toast/Discord/watchdog rules), `settings.scheduler.json` (`activeQueueId`, `namedQueues`, `definedJobs`, master schedule fallback, process guard), and `settings.modules.json` (`handBrakeProfiles` + 8 module default templates; reserving `data\config\profiles.json` for `v1.1.0` `PROF-01`), backed by 20-snapshot `data\config_history\` and `.bak` recovery.
+  - **DPAPI Secrets & Quarantine + SQLite WAL:** Move all 6 plaintext secrets and the cookie signing key into `data\secrets.dpapi`, add quota-capped `data\quarantine\quarantine.manifest.json` (`quarantineMaxBytes`, `quarantineRetentionDays`), and migrate quarantine entries, run history, and compliance reports into 3-table SQLite WAL (`data\housekeeping.db`, `Dev\migrations\0001_initial_schema.sql`, `VACUUM INTO` hot backups) while keeping transient `pending_swaps.json` and `interrupted_run_checkpoint.json` as atomic JSON.
 
 ### D. Suite Integration & Production Safety
 - **Mother Gateway & CLI Overrides:** Supports `--managed-by-suite --suite-id mother --bind 127.0.0.1`, `Global\Mother_Housekeeping_Mutex`, `X-Forwarded-Prefix` (`/app/housekeeping/`), dynamic scoped `/manifest.webmanifest` + `/sw.js`, offline SVG QR pairing (`/api/v1/system/tailscale-qr`), `--data-dir`, `--config`, `--log-dir`, `--port`, `--doctor`, `--status`, and `--repair-config`.
@@ -56,9 +58,10 @@
 ## 6. Open Design Questions
 | ID | Milestone Target | Question / Trade-Off | Impacted Area | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `Q-01` | `v0.3.0` | Final domain split filenames under `data\config\settings*.json` beyond core `settings.json` and `profiles.json` | Config & DPAPI | Parked for `v0.3.0` planning |
+| `Q-01` | `v0.3.0` | Final domain split filenames under `data\config\settings*.json` beyond core `settings.json` and `profiles.json` | Config & DPAPI | Resolved (`2026-12-02`): 4-file split (`settings.json`, `settings.notifications.json`, `settings.scheduler.json`, `settings.modules.json`) + 3-table `housekeeping.db` (`0001_initial_schema.sql`) |
 
 ## 7. Design Decision & Change Log
 | Date | Version | Summary of Design Decision or Revision | Affected Docs |
 | :--- | :--- | :--- | :--- |
+| `2026-12-02` | `v0.3.0` | Completed `HK-030` schema gate & `Q-01` design resolution: locked 4-file `data\config\settings*.json` split, 3-table SQLite WAL (`0001_initial_schema.sql`), and Standard 18 mappings; fixed `ROADMAP.md` link. | `DESIGN.md`, `ROADMAP.md`, `CHARTER.md`, `Dev\migrations\0001_initial_schema.sql` |
 | `2026-11-29` | `v0.2.1` | Initial living design document synthesized from Charter, Root Quartet, and Manual Shelf with zero active-milestone blockers. | `DESIGN.md`, `CHARTER.md` |

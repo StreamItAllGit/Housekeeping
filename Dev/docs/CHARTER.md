@@ -1,7 +1,7 @@
 # Project Charter: Housekeeping
 
-**Status:** Active (Public Beta `v0.2.1`)  
-**Last Updated:** 2026-11-29  
+**Status:** Active (Public Beta `v0.2.1` · Active Milestone `v0.3.0`)  
+**Last Updated:** 2026-12-02  
 **Primary Audience:** Windows power users, home-lab/NAS operators, and Mother suite users running unattended media, archive, and cloud-sync maintenance
 
 ---
