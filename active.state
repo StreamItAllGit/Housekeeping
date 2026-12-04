@@ -17,8 +17,8 @@
   "isPublicRepo": true,
   "requireHumanReviewBeforePush": false,
   "tasklistDetailLevel": 3,
-  "openTaskCount": 14,
-  "completedTaskCount": 22,
+  "openTaskCount": 12,
+  "completedTaskCount": 24,
   "projectLead": "Stream",
   "openReportCount": 0,
   "gates": {
@@ -30,16 +30,22 @@
   },
   "discordPost": {
     "isEnabled": true,
-    "serverName": null,
-    "guildId": null,
-    "channelName": null,
-    "channelId": null,
-    "deliveryMethod": "webhook",
+    "serverName": "Stream & Friends",
+    "guildId": "106436280111349760",
+    "channelName": "updates",
+    "channelId": "1571994990165368962",
     "secretEnvKey": "DISCORD_WEBHOOK_FOUNDATION",
-    "autoPostOnRelease": true
+    "releaseChannelName": "releases",
+    "releaseChannelId": "1571995051322646558",
+    "releaseSecretEnvKey": "DISCORD_WEBHOOK_STREAMDOESDEV_RELEASES",
+    "deliveryMethod": "webhook",
+    "autoPostOnCommit": true,
+    "autoPostOnRelease": true,
+    "postMode": "direct"
   },
   "notes": "Housekeeping v0.2.1 Public Beta patch shipped via /fleetSweep (198/198 tests, 0 warnings; Stage 2 E2E 9/9 surfaces, hostDiff=0). Active milestone advanced to v0.3.0 with Stream MINOR sign-off; HK-030 schema gate & Q-01 config split resolved (4-file data\\config\\settings*.json + 3-table data\\housekeeping.db WAL migration). Next: HK-031..HK-033 (v0.3.0 planning & implementation).",
-  "updatedAtUtc": "2026-12-02T07:22:10Z",
+  "updatedAtUtc": "2026-12-03T02:53:01Z",
   "projectRole": "product",
-  "projectCluster": "Mother Suite"
+  "projectCluster": "Mother Suite",
+  "projectStage": "build"
 }
