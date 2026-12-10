@@ -44,7 +44,7 @@ Automated Windows storage hygiene, multi-tier media transcoding, archive complia
 ## 2. Quickstart, Releases & Runtime CLI
 
 ### End-User Installation (`Windows x64`)
-1. Download **`Housekeeping-Setup-v0.2.1-win-x64.exe`** or **`Housekeeping-v0.2.1-win-x64-Portable.zip`** from the [`v0.2.1` Pre-release](https://github.com/StreamItAllGit/Housekeeping/releases/tag/v0.2.1) (or browse [all releases](https://github.com/StreamItAllGit/Housekeeping/releases)) and verify against `SHA256SUMS.txt`.
+1. Download **`Housekeeping-Setup-v0.2.2-win-x64.exe`** (online), **`Housekeeping-Offline-Setup-v0.2.2-win-x64.exe`** (no network needed), or **`Housekeeping-v0.2.2-win-x64-Portable.zip`** from the [`v0.2.2` Pre-release](https://github.com/StreamItAllGit/Housekeeping/releases/tag/v0.2.2) (or browse [all releases](https://github.com/StreamItAllGit/Housekeeping/releases)) and verify against `SHA256SUMS.txt`.
 2. Run the installer (`%LOCALAPPDATA%\Programs\StreamItAll\Mother\Housekeeping\` default target, or customize via `--install-dir`, `--suite-dir`, `--profile lightweight|full|custom`, and opt-in `--migrate-legacy`).
 3. Launch `Housekeeping.exe` (root launcher shim delegating to `app\Housekeeping.exe`) to open the disposable WebView2 desktop window or browse to `http://127.0.0.1:5178`.
 
@@ -69,7 +69,7 @@ $env:APP_ISOLATED_TEST = "1"
 dotnet test Dev\Housekeeping.slnx -c Release -p:TreatWarningsAsErrors=true -nodeReuse:false
 Remove-Item Env:APP_ISOLATED_TEST
 
-# 4. Stage & package 7-file Releases\v0.2.1\ + Releases\Latest\ bundle
+# 4. Stage & package 8-file dual-installer Releases\v0.2.2\ + Releases\Latest\ bundle
 powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.ps1 -Version 0.2.1 -SkipSigning
 ```
 
@@ -99,7 +99,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.
   - `Archive/` — Cold compressed version snapshots (`.7z`).
   - `Builds/` — Local compiled Clean Release Root staging directories (`Builds/v0.2.1/`, containing `Housekeeping.exe`, `app/`, `scripts/`).
   - `Dev/` — Source solutions (`Housekeeping.Core`, `Housekeeping.Server`, `Housekeeping.DesktopHost`, `Housekeeping.Launcher`, `Housekeeping.Installer`, `Housekeeping.Web`, `Housekeeping.Tests`), config templates (`Dev/config/settings.example.json`), VS Code workspace (`Dev/Housekeeping.code-workspace`), and technical manuals (`Dev/docs/`).
-  - `Releases/` — 7-file end-user release bundles (`Housekeeping-Setup-v<Ver>-win-x64.exe`, `Housekeeping-v<Ver>-win-x64-Portable.zip`, `README.md`, `FEATURES.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `SHA256SUMS.txt`) NTFS-hardlinked in `Releases/Latest/`.
+  - `Releases/` — 8-file end-user release bundles (`Housekeeping-Setup-v<Ver>-win-x64.exe`, `Housekeeping-Offline-Setup-v<Ver>-win-x64.exe`, `Housekeeping-v<Ver>-win-x64-Portable.zip`, `README.md`, `FEATURES.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `SHA256SUMS.txt`) NTFS-hardlinked in `Releases/Latest/`.
 - **Persistence & Containment:** Atomic per-caller `{pid}.{guid}.tmp` copy-on-write JSON persistence (`settings.json` `ConfigVersion = 4`, `history.json`, `compliance_reports.json`, `pending_swaps.json`, `interrupted_run_checkpoint.json`), 20-snapshot rollback history (`backups/config_snapshots/`), cookie signing secret strictly in `<dataDir>\.hk_cookie_secret.key`, and isolated `<dataDir>\rclone\` config/work/cache paths.
 
 ---

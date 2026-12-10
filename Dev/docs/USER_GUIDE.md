@@ -26,7 +26,7 @@
 ## 2. Install, Upgrade & Uninstall
 
 ### 2.1 Installing or Upgrading with the Setup Wizard
-1. Download **`Housekeeping-Setup-v0.2.1-win-x64.exe`** (or **`Housekeeping-v0.2.1-win-x64-Portable.zip`**) from GitHub Releases (`Releases\Latest\`).
+1. Download one of the following from GitHub Releases (`Releases\Latest\`): **`Housekeeping-Setup-v0.2.2-win-x64.exe`** (small online installer — downloads the matching Portable.zip from the release and rejects it unless size and SHA-256 match), **`Housekeeping-Offline-Setup-v0.2.2-win-x64.exe`** (everything built in, no network needed), or **`Housekeeping-v0.2.2-win-x64-Portable.zip`**. Setup refuses to install over or uninstall a folder that belongs to a different app.
 2. **Welcome, Profile & Target Location:** Choose a profile (`lightweight`, `full` default, or `custom`) and install path. Fresh installations default to `%LOCALAPPDATA%\Programs\StreamItAll\Mother\Housekeeping\` (or pass `--suite-dir` / custom folder).
 3. **Optional Legacy Migration (`--migrate-legacy`):** If upgrading from an older standalone flat directory, enable legacy migration to copy existing `data\` state safely and retire legacy `Housekeeping_Watchdog` Scheduled Tasks.
 4. **Automatic State & Checkpoint Preservation:** If Housekeeping is already running, the installer triggers a graceful daemon shutdown (`InitiateGracefulShutdownAbort`), preserving active `data\interrupted_run_checkpoint.json` and `Up Next` queue runs, preserves `data\settings.json`, `.hk_cookie_secret.key`, `rclone\`, `history.json`, `compliance_reports.json`, `dats\`, `manifests\`, `backups\`, and `logs\`, updates `app\` binaries, seeds `data\settings.example.json` if missing, and relaunches cleanly.
@@ -34,19 +34,19 @@
 ### 2.2 Unattended / CLI Installer Commands
 ```powershell
 # Verify embedded payload SHA-256 integrity without writing to disk
-.\Housekeeping-Setup-v0.2.1-win-x64.exe --verify
+.\Housekeeping-Offline-Setup-v0.2.2-win-x64.exe --verify
 
 # Silent install or upgrade under default Mother suite umbrella and launch
-.\Housekeeping-Setup-v0.2.1-win-x64.exe --silent --suite-dir "$env:LOCALAPPDATA\Programs\StreamItAll\Mother" --profile full --launch
+.\Housekeeping-Setup-v0.2.2-win-x64.exe --silent --suite-dir "$env:LOCALAPPDATA\Programs\StreamItAll\Mother" --profile full --launch
 
 # Silent install with opt-in legacy migration from an older flat install
-.\Housekeeping-Setup-v0.2.1-win-x64.exe --silent --migrate-legacy --launch
+.\Housekeeping-Offline-Setup-v0.2.2-win-x64.exe --silent --migrate-legacy --launch
 
 # Uninstall binaries while preserving data\ and logs\
-.\Housekeeping-Setup-v0.2.0-win-x64.exe --uninstall --install-dir "$env:LOCALAPPDATA\Programs\StreamItAll\Mother\Housekeeping"
+.\Housekeeping-Setup-v0.2.2-win-x64.exe --uninstall --install-dir "$env:LOCALAPPDATA\Programs\StreamItAll\Mother\Housekeeping"
 
 # Full uninstall including user data, settings, and logs
-.\Housekeeping-Setup-v0.2.0-win-x64.exe --uninstall --install-dir "$env:LOCALAPPDATA\Programs\StreamItAll\Mother\Housekeeping" --purge-data
+.\Housekeeping-Setup-v0.2.2-win-x64.exe --uninstall --install-dir "$env:LOCALAPPDATA\Programs\StreamItAll\Mother\Housekeeping" --purge-data
 ```
 
 ---

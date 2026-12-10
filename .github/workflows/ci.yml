@@ -30,7 +30,7 @@ jobs:
           cache: npm
           cache-dependency-path: Dev/Housekeeping.Web/package-lock.json
 
-      - name: Acquire pinned Foundation SDK (v0.5.3 with v0.5.2 fallback)
+      - name: Acquire pinned Foundation SDK (v0.5.3, fail-closed)
         shell: pwsh
         run: |
           $sdkVer = "0.5.3"
@@ -44,15 +44,9 @@ jobs:
           $tmpZip = Join-Path $env:RUNNER_TEMP "Foundation-sdk.zip"
           $tmpSdk = Join-Path $env:RUNNER_TEMP "FoundationSdk"
           $primaryUrl = "https://github.com/StreamItAllGit/Foundation/releases/download/v$sdkVer/Foundation-v$sdkVer.zip"
-          try {
-            Write-Host "Fetching Foundation SDK v$sdkVer from $primaryUrl..."
-            Invoke-WebRequest -Uri $primaryUrl -OutFile $tmpZip -UseBasicParsing
-          } catch {
-            if ($sdkVer -eq "0.5.2") { throw }
-            Write-Warning "Foundation SDK v$sdkVer unavailable upstream ($($_.Exception.Message)); falling back to v0.5.2."
-            $fallbackUrl = "https://github.com/StreamItAllGit/Foundation/releases/download/v0.5.2/Foundation-v0.5.2.zip"
-            Invoke-WebRequest -Uri $fallbackUrl -OutFile $tmpZip -UseBasicParsing
-          }
+          # Dual Online/Offline Setup needs the v0.5.3 installer API; never fall back to an older SDK.
+          Write-Host "Fetching Foundation SDK v$sdkVer from $primaryUrl..."
+          Invoke-WebRequest -Uri $primaryUrl -OutFile $tmpZip -UseBasicParsing
 
           if (Test-Path $tmpSdk) { Remove-Item $tmpSdk -Recurse -Force }
           Expand-Archive -Path $tmpZip -DestinationPath $tmpSdk -Force

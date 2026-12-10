@@ -181,7 +181,7 @@ internal static class HousekeepingInstallerIntegration
                 ["InstallDir"] = new(PlatformRegistryValueKind.String, fullInstallDir),
                 ["SuiteInstallDir"] = new(PlatformRegistryValueKind.String, effectiveSuiteDir),
                 ["InstallProfile"] = new(PlatformRegistryValueKind.String, string.IsNullOrWhiteSpace(profileId) ? "full" : profileId.Trim()),
-                ["Version"] = new(PlatformRegistryValueKind.String, string.IsNullOrWhiteSpace(version) ? "0.2.1" : version.Trim())
+                ["Version"] = new(PlatformRegistryValueKind.String, string.IsNullOrWhiteSpace(version) ? "0.2.2" : version.Trim())
             });
     }
 
@@ -360,7 +360,7 @@ internal static class HousekeepingInstallerIntegration
         File.Exists(Path.Combine(dir, "data", "settings.json")) ||
         File.Exists(Path.Combine(dir, "app", "Housekeeping.exe"));
 
-    private static bool TryMatchKeyValueFlag(
+    internal static bool TryMatchKeyValueFlag(
         string[] args,
         ref int index,
         string trimmed,

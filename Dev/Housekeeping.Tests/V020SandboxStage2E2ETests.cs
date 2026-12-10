@@ -34,7 +34,9 @@ namespace Housekeeping.Tests
             Assert.True(File.Exists(scriptPath), $"Missing Stage 2 E2E script: {scriptPath}");
 
             string body = File.ReadAllText(scriptPath);
-            Assert.Contains("exebox_stream", body, StringComparison.Ordinal);
+            Assert.Contains("spawn_visible_via_spawndock", body, StringComparison.Ordinal);
+            Assert.Contains("kill_spawndock_spawn", body, StringComparison.Ordinal);
+            Assert.DoesNotContain("exebox_stream", body, StringComparison.Ordinal);
             Assert.Contains("sandbox_ctl", body, StringComparison.Ordinal);
             Assert.Contains("FOUNDATION_SANDBOX_ROOT", body, StringComparison.Ordinal);
             Assert.Contains("SANDBOX_C_DRIVE", body, StringComparison.Ordinal);
@@ -66,7 +68,7 @@ namespace Housekeeping.Tests
         }
 
         [Fact]
-        public void RootLauncherContract_AndReleasePipeline_PreserveSuiteArgsAndSingleSetup7()
+        public void RootLauncherContract_AndReleasePipeline_PreserveSuiteArgsAndDualSetup8()
         {
             string devRoot = ResolveDevRoot();
             string argsHelper = File.ReadAllText(Path.Combine(devRoot, "Housekeeping.Launcher", "HousekeepingLauncherArgsHelper.cs"));
@@ -78,8 +80,11 @@ namespace Housekeeping.Tests
             Assert.Contains("--automation-token", argsHelper, StringComparison.Ordinal);
 
             string buildScript = File.ReadAllText(Path.Combine(devRoot, "scripts", "build_installer.ps1"));
-            Assert.Contains("SingleSetup7", buildScript, StringComparison.Ordinal);
-            Assert.Contains("--allow-portable-zip", buildScript, StringComparison.Ordinal);
+            Assert.Contains("DualSetup8", buildScript, StringComparison.Ordinal);
+            Assert.Contains("--allow-dual-installer", buildScript, StringComparison.Ordinal);
+            Assert.Contains("Housekeeping-Offline-Setup-v$Version-win-x64.exe", buildScript, StringComparison.Ordinal);
+            Assert.Contains("InstallerManifestFile", buildScript, StringComparison.Ordinal);
+            Assert.DoesNotContain("SingleSetup7", buildScript, StringComparison.Ordinal);
             Assert.DoesNotMatch(new Regex(@"C:\\Users\\[^\\""'\s]+", RegexOptions.IgnoreCase), buildScript);
         }
     }

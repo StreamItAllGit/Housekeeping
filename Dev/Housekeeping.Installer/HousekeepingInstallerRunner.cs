@@ -24,16 +24,21 @@ internal static class HousekeepingInstallerRunner
     public static int Run(string[] args, string version, Assembly payloadAssembly)
     {
         args ??= Array.Empty<string>();
-        if (!HousekeepingInstallerIntegration.TryHandleAutomationArgs(args, out string[] hostArgs, out string[] automationArgs, out string? autoErr))
+        if (!HousekeepingInstallerIntegration.TryHandleAutomationArgs(args, out string[] nonAutoArgs, out string[] automationArgs, out string? autoErr))
         {
             Console.Error.WriteLine(autoErr ?? "Invalid automation CLI option.");
+            return 2;
+        }
+        if (!HousekeepingInstallerOnlineSetup.TryHandlePayloadOverrideArgs(nonAutoArgs, out string[] hostArgs, out string? payloadUrlOverride, out bool allowLoopbackOverride, out string? urlErr))
+        {
+            Console.Error.WriteLine(urlErr ?? "Invalid payload URL CLI option.");
             return 2;
         }
 #if !(DEBUG || HOUSEKEEPING_TEST_AUTOMATION)
         _ = automationArgs;
 #endif
 
-        InstallerAppDescriptor effectiveDescriptor = ResolveEffectiveDescriptor(version, payloadAssembly);
+        InstallerAppDescriptor effectiveDescriptor = ResolveEffectiveDescriptor(version, payloadAssembly, payloadUrlOverride);
         InstallerCliOptions cli;
         try
         {
@@ -58,7 +63,10 @@ internal static class HousekeepingInstallerRunner
         }
 #endif
 
-        InstallerHostRunResult hostResult = StandardInstallerHost.RunWithResult(effectiveDescriptor, hostArgs, payloadAssembly);
+        bool hasPayloadUrlOverride = !string.IsNullOrWhiteSpace(payloadUrlOverride) && effectiveDescriptor.IsOnlineSetup;
+        InstallerHostRunResult hostResult = hasPayloadUrlOverride && !cli.ShowVersion && !cli.ShowHelp && !cli.Uninstall
+            ? HousekeepingInstallerOnlineSetup.RunCliWithPayloadOverride(effectiveDescriptor, cli, allowLoopbackOverride, payloadAssembly)
+            : StandardInstallerHost.RunWithResult(effectiveDescriptor, hostArgs, payloadAssembly);
         if (hostResult.ExitCode == 0 && !cli.ShowVersion && !cli.ShowHelp && !cli.VerifyOnly && !cli.DryRun)
         {
             try
@@ -82,7 +90,7 @@ internal static class HousekeepingInstallerRunner
         ProductName: "Housekeeping",
         DisplayName: "Housekeeping",
         Publisher: "StreamItAll",
-        Version: string.IsNullOrWhiteSpace(version) ? "0.2.1" : version.Trim(),
+        Version: string.IsNullOrWhiteSpace(version) ? "0.2.2" : version.Trim(),
         MainExecutableRelativePath: "Housekeeping.exe",
         Subtitle: "Clean Release Root (Housekeeping.exe + app\\, scripts\\, data\\, logs\\)",
         EmbeddedPayloadResourceName: EmbeddedPayloadName,
@@ -94,16 +102,28 @@ internal static class HousekeepingInstallerRunner
         DefaultProfile: "full",
         AllowLegacyMigration: true);
 
-    internal static InstallerAppDescriptor ResolveEffectiveDescriptor(string version, Assembly? payloadAssembly = null)
+    internal static InstallerAppDescriptor ResolveEffectiveDescriptor(
+        string version, Assembly? payloadAssembly = null, string? payloadUrlOverride = null)
     {
         InstallerAppDescriptor baseDescriptor = CreateBaseDescriptor(version);
         Assembly resolvedAssembly = payloadAssembly ?? typeof(HousekeepingInstallerRunner).Assembly;
         InstallerMarkupManifest? markup = InstallerManifestStore.TryLoadFromDirectoryOrAssembly(
             AppContext.BaseDirectory,
             resolvedAssembly);
-        return markup is not null
+        InstallerAppDescriptor effective = markup is not null
             ? InstallerManifestStore.ApplyToDescriptor(baseDescriptor, markup)
             : baseDescriptor;
+
+        // An embedded payload always wins: the Offline Setup must never reach for the network.
+        if (resolvedAssembly.GetManifestResourceInfo(EmbeddedPayloadName) != null)
+            return effective with { InstallerDeliveryKind = InstallerDeliveryKinds.OfflineSetup };
+
+        string? effectiveUrl = !string.IsNullOrWhiteSpace(payloadUrlOverride)
+            ? payloadUrlOverride.Trim()
+            : Environment.GetEnvironmentVariable(HousekeepingInstallerOnlineSetup.PayloadDownloadUrlEnvVar)?.Trim();
+        return string.IsNullOrWhiteSpace(effectiveUrl)
+            ? effective
+            : effective with { PayloadDownloadUrl = effectiveUrl };
     }
 
     public static InstallerThemeOptions BuildOptions(AppEnvironment appEnv, string version, string? suiteDirOverride = null)
@@ -139,7 +159,7 @@ internal static class HousekeepingInstallerRunner
         {
             AppId = "housekeeping",
             DisplayName = "Housekeeping",
-            Version = string.IsNullOrWhiteSpace(version) ? "0.2.1" : version.Trim(),
+            Version = string.IsNullOrWhiteSpace(version) ? "0.2.2" : version.Trim(),
             Subtitle = "Clean Release Root (Housekeeping.exe + app\\, scripts\\, data\\, logs\\)",
             BrandAccentHex = "#F59E0B",
             DefaultInstallDir = defaultInstallDir,
@@ -201,7 +221,10 @@ internal static class HousekeepingInstallerRunner
                 dryRun: cli.DryRun,
                 envPrefix: descriptor.EnvPrefix);
 
-            var guiEngine = new InstallerEngine(descriptor, ctx, payloadAssembly);
+            var guiEngine = new InstallerEngine(descriptor, ctx, payloadAssembly)
+            {
+                AllowLoopbackHttpForTesting = HousekeepingInstallerOnlineSetup.ShouldAllowLoopbackUrl(descriptor.PayloadDownloadUrl, ctx)
+            };
             string resolvedInitialDir = !string.IsNullOrWhiteSpace(cli.InstallDir)
                 ? Path.GetFullPath(cli.InstallDir.Trim())
                 : ResolveHousekeepingDefaultInstallDir(ctx, guiEngine);
@@ -221,7 +244,10 @@ internal static class HousekeepingInstallerRunner
                         .ToList()
                 }
                 : descriptor;
-            var configuredEngine = new InstallerEngine(wizardDescriptor, ctx, payloadAssembly);
+            var configuredEngine = new InstallerEngine(wizardDescriptor, ctx, payloadAssembly)
+            {
+                AllowLoopbackHttpForTesting = guiEngine.AllowLoopbackHttpForTesting
+            };
 
             InitializeWinFormsHost();
 
@@ -245,7 +271,8 @@ internal static class HousekeepingInstallerRunner
                 secondaryFlagName: passExplicitSecondary ? cli.SecondaryFlagName : null,
                 initialMigrateLegacy: explicitMigrate,
                 showLegacyMigration: showLegacy,
-                payloadAssembly: payloadAssembly);
+                payloadAssembly: payloadAssembly,
+                offlineBundlePath: cli.OfflineBundlePath);
 
             using AutomationLoopbackServer? automationServer = AutomationCliHelper.TryCreateFromArgs(
                 "housekeeping-installer",

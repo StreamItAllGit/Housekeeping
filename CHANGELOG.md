@@ -11,6 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.2] - 2026-12-10
+
+### Added
+- **Dual Online + Offline Setup (`HK-033`):** releases now ship a small `Housekeeping-Setup` that downloads the matching Portable.zip from the GitHub release and refuses it unless the size and SHA-256 match exactly, plus a `Housekeeping-Offline-Setup` with the payload built in that never touches the network. Mirrors can be used with `--payload-url` (or `HOUSEKEEPING_INSTALLER_PAYLOAD_URL`); plain-HTTP loopback mirrors are only accepted inside the test sandbox.
+- **Sister-app ownership guard:** Setup and uninstall now refuse to overwrite or remove a folder that belongs to another app (for example ShadowLibrary under the same Mother umbrella), leaving its files and data untouched.
+
+### Fixed
+- **Truthful MediaInfo override:** a configured `HOUSEKEEPING_MEDIAINFO_PATH` that points at a missing file is now reported as unavailable instead of silently falling back to a different copy.
+- **Stage 2 E2E harness:** desktop launches route through SpawnDock, and the suite now also verifies the shipped Offline Setup, an in-place upgrade from the previous release (user data preserved), and the Online Setup download path including a tampered-mirror rejection.
+
+### Changed
+- Synced the vendored Foundation SDK to the published `v0.5.3` build and made CI/release SDK acquisition fail closed (no silent `v0.5.2` fallback).
+- Workspace hygiene (`/clean`, 2026-12-06): purged 41.14 KB of disposable caches.
+
+---
 ## [0.2.1] - 2026-11-29
 
 ### Fixed

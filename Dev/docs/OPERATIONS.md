@@ -102,7 +102,9 @@ Parsed by [HousekeepingCliParser.cs](../Housekeeping.Server/Hosting/Housekeeping
 | `repair-config.bat` | `scripts\interactive\repair-config.bat` | Interactive wrapper calling `Housekeeping.exe --repair-config --data-dir "<Root>\data"` followed by `pause`. |
 | `tail-logs.bat` | `scripts\interactive\tail-logs.bat` | Streams `<Root>\logs\Housekeeping_Live.log` live (`Get-Content -Wait -Tail 40`). |
 
-### 2.3 Installer CLI Flags (`Housekeeping-Setup-v0.2.0-win-x64.exe`)
+### 2.3 Installer CLI Flags (`Housekeeping-Setup-v0.2.2-win-x64.exe` / `Housekeeping-Offline-Setup-v0.2.2-win-x64.exe`)
+
+Online Setup also accepts `--payload-url <absoluteUrl>` (or `HOUSEKEEPING_INSTALLER_PAYLOAD_URL`) to pull the pinned Portable.zip from a mirror; size and SHA-256 must still match. `--allow-loopback-http` is honoured only inside Stage 1 isolation or the Stage 2 sandbox.
 Powered by `Foundation.Installer.StandardInstallerHost` and `installer.manifest.json`:
 - `--install-dir <dir>` / `--target-dir <dir>`: Explicit installation root.
 - `--suite-dir <dir>`: Nests Housekeeping under `<dir>\Housekeeping\` (default umbrella target: `%LOCALAPPDATA%\Programs\StreamItAll\Mother\Housekeeping\`).
@@ -149,7 +151,7 @@ Powered by `Foundation.Installer.StandardInstallerHost` and `installer.manifest.
 
 ## 6. Build, Packaging & Stage 2 4-Drive Sandbox Verification
 
-### 6.1 Build & 7-File Transition Packaging (`build_installer.ps1`)
+### 6.1 Build & 8-File Dual-Installer Packaging (`build_installer.ps1`)
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.ps1 -Version 0.2.1
 # Add -SkipSigning if no local Authenticode certificate is present
@@ -157,7 +159,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.
 1. Restores/builds `Housekeeping.Web` (`npm ci`, `npm run build` with `base: './'`) into `Dev\Housekeeping.Server\wwwroot\`.
 2. Publishes `DesktopHost`, `Server`, and `RootLauncherHost` `Launcher` into `Builds\v0.2.1\` (`app\LICENSE`, `app\suite.manifest.json`, `app\config\settings.example.json`, `app\version.txt`, `scripts\` — zero `AGENTS.md`, zero PDBs, zero `Foundation.Automation.*` in Release).
 3. Scans staged payloads for PII/tokens/secrets, compiles `Housekeeping.Installer` (`StandardInstallerHost` + compressed Foundation `.dll.gz` streams), and signs executables when signing is enabled.
-4. Packages strictly 7 files into NTFS-hardlinked `Releases\v0.2.1\` and `Releases\Latest\` (`Housekeeping-Setup-v0.2.1-win-x64.exe`, `Housekeeping-v0.2.1-win-x64-Portable.zip`, `README.md`, `FEATURES.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `SHA256SUMS.txt`) plus `.7z` archives (4-folder layout only).
+4. Builds the Portable.zip first, stamps its size and SHA-256 into the Online Setup manifest, builds the embedded-payload Offline Setup, and packages 8 files into NTFS-hardlinked `Releases\v<Version>\` and `Releases\Latest\` (`Housekeeping-Setup-v<Version>-win-x64.exe`, `Housekeeping-Offline-Setup-v<Version>-win-x64.exe`, `Housekeeping-v<Version>-win-x64-Portable.zip`, `README.md`, `FEATURES.md`, `CHANGELOG.md`, `RELEASE_NOTES.md`, `SHA256SUMS.txt`) plus `.7z` archives, verified by `audit_installer.ps1 -ReleaseLayoutMode DualSetup8`.
 
 ### 6.2 Production Deployment, Rollback & Stage 2 Sandbox E2E
 > **Production Deployment Safety:** Never deploy `-nightly` or `-test` builds to live production directories, and never stop or overwrite a live production instance without explicit operator approval.
@@ -167,7 +169,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File Dev\scripts\build_installer.
 & "<InstallRoot>\scripts\backup-now.bat"
 
 # 2. Silent install/upgrade (add --migrate-legacy only when migrating a legacy flat install)
-.\Housekeeping-Setup-v0.2.1-win-x64.exe --silent --suite-dir "%LOCALAPPDATA%\Programs\StreamItAll\Mother" --profile full --launch
+.\Housekeeping-Setup-v0.2.2-win-x64.exe --silent --suite-dir "%LOCALAPPDATA%\Programs\StreamItAll\Mother" --profile full --launch
 
 # 3. Verify health & CLI doctor
 .\Housekeeping.exe --doctor --data-dir "<InstallRoot>\data" --log-dir "<InstallRoot>\logs"

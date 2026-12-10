@@ -3,7 +3,7 @@
   "schemaVersion": 2,
   "manifestType": "installer-manifest",
   "appId": "housekeeping",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "updatedAtUtc": "2026-11-20T11:15:00.000Z",
   "displayName": "Housekeeping",
   "publisher": "StreamItAll",
@@ -24,6 +24,16 @@
   "defaultProfile": "full",
   "allowAutoStart": true,
   "allowLegacyMigration": true,
+  "installerDeliveryKind": "onlineSetup",
+  "payloadDownloadUrl": "https://github.com/StreamItAllGit/Housekeeping/releases/download/v0.2.2",
+  "payloadAssets": [
+    {
+      "installProfile": "*",
+      "fileName": "Housekeeping-v0.2.2-win-x64-Portable.zip",
+      "expectedSizeBytes": 0,
+      "expectedSha256": ""
+    }
+  ],
   "theme": {
     "background": "#0B0E14",
     "surface": "#121722",

@@ -20,6 +20,7 @@
     <PublishSingleFile Condition="'$(RuntimeIdentifier)' != ''">true</PublishSingleFile>
     <SelfContained Condition="'$(RuntimeIdentifier)' != ''">false</SelfContained>
     <EnableCompressionInSingleFile Condition="'$(RuntimeIdentifier)' != '' and '$(SelfContained)' == 'true'">true</EnableCompressionInSingleFile>
+    <InstallerManifestFile Condition="'$(InstallerManifestFile)' == ''">installer.manifest.json</InstallerManifestFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -37,9 +38,9 @@
     <EmbeddedResource Include="..\Housekeeping.DesktopHost\Assets\app_icon.png"
                       LogicalName="Housekeeping.Installer.Assets.app_icon.png"
                       Condition="Exists('..\Housekeeping.DesktopHost\Assets\app_icon.png')" />
-    <EmbeddedResource Include="installer.manifest.json"
+    <EmbeddedResource Include="$(InstallerManifestFile)"
                       LogicalName="Housekeeping.Installer.Embedded.installer.manifest.json"
-                      Condition="Exists('installer.manifest.json')" />
+                      Condition="Exists('$(InstallerManifestFile)')" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(Configuration)' == 'Debug' or '$(HousekeepingTestAutomation)' == 'true'">

@@ -1,5 +1,5 @@
 ﻿# @module: Housekeeping.Dev.BuildInstaller
-# @purpose: Stages Clean Release Root (Builds\v<Version>\), guards PII/paths, builds Single-EXE Setup & Portable ZIP, and packages 7-file Releases\ with hardlinks & 7z snapshots.
+# @purpose: Stages Clean Release Root (Builds\v<Version>\), guards PII/paths, builds Portable ZIP first, then a pinned Online Setup + embedded-payload Offline Setup, and packages the 8-file dual-installer Releases\ bundle with hardlinks & 7z snapshots.
 # @depends-on: PowerShell 5.1+, dotnet SDK 8.0+, python 3, System.IO.Compression.FileSystem
 # @exports: build_installer.ps1
 
@@ -37,7 +37,7 @@ $releasesRoot = Join-Path $projectRoot "Releases"
 $verReleasesDir = Join-Path $releasesRoot "v$Version"
 $latestDir = Join-Path $releasesRoot "Latest"
 if ($TestAutomationBuild -and [string]::IsNullOrWhiteSpace($OutputExePath)) {
-    $OutputExePath = Join-Path ([System.IO.Path]::GetTempPath()) "Housekeeping-Setup-v$Version-win-x64-automation.exe"
+    $OutputExePath = Join-Path ([System.IO.Path]::GetTempPath()) "Housekeeping-Offline-Setup-v$Version-win-x64-automation.exe"
 }
 
 function Remove-StagingJunkAndCheckGuards {
@@ -175,6 +175,35 @@ function Get-PeFileVersion {
     return "$([Math]::Min([int]$m.Groups[1].Value,65534)).$([Math]::Min([int]$m.Groups[2].Value,65534)).$([Math]::Min([int]$m.Groups[3].Value,65534)).$rev"
 }
 
+function Publish-SetupBinary {
+    param([string]$InstallerProj, [string]$FileVer, [string]$ManifestPath, [string]$PayloadZipPath, [string]$OutDir, [string[]]$ExtraProps)
+    if (Test-Path -LiteralPath $OutDir) { Remove-Item -LiteralPath $OutDir -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+    $setupArgs = @("publish", $InstallerProj, "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-t:Rebuild,Publish",
+        "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:EnableCompressionInSingleFile=true",
+        "-p:TreatWarningsAsErrors=true", "-p:DebugType=none", "-p:DebugSymbols=false",
+        "-p:InstallerVersion=$Version", "-p:FileVersion=$FileVer", "-p:InstallerManifestFile=$ManifestPath", "-o", $OutDir) + $ExtraProps
+    if (-not [string]::IsNullOrWhiteSpace($PayloadZipPath)) { $setupArgs += "-p:InstallerPayloadZip=$PayloadZipPath" }
+    & dotnet @setupArgs | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "Setup EXE publish failed ($LASTEXITCODE)." }
+    $exe = Join-Path $OutDir "Housekeeping.Installer.exe"
+    if (-not (Test-Path -LiteralPath $exe)) { throw "Expected installer missing: $exe" }
+    return $exe
+}
+
+function Write-StampedSetupManifest {
+    param([string]$TemplatePath, [string]$OutPath, [string]$DeliveryKind, [string]$PortableName, [long]$PortableSize, [string]$PortableSha256)
+    $manifest = Get-Content -LiteralPath $TemplatePath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $manifest.version = $Version
+    $manifest.updatedAtUtc = [DateTime]::UtcNow.ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
+    $manifest.installerDeliveryKind = $DeliveryKind
+    $manifest.payloadDownloadUrl = "https://github.com/StreamItAllGit/Housekeeping/releases/download/v$Version"
+    $manifest.payloadAssets = @([PSCustomObject]@{
+        installProfile = "*"; fileName = $PortableName; expectedSizeBytes = $PortableSize; expectedSha256 = $PortableSha256
+    })
+    Write-Utf8NoBom -Path $OutPath -Content ($manifest | ConvertTo-Json -Depth 10)
+}
+
 if (Test-Path -LiteralPath $buildSource) { Remove-Item -LiteralPath $buildSource -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $appDir | Out-Null
 
@@ -199,9 +228,10 @@ foreach ($projRel in @("Housekeeping.DesktopHost\Housekeeping.DesktopHost.csproj
 $tempStage = Join-Path ([System.IO.Path]::GetTempPath()) ("hk_pkg_" + [Guid]::NewGuid().ToString("N"))
 $launcherTemp = Join-Path $tempStage "launcher"
 $uninstTemp = Join-Path $tempStage "uninst"
-$publishDir = Join-Path $tempStage "setup"
+$onlinePublishDir = Join-Path $tempStage "setup_online"
+$offlinePublishDir = Join-Path $tempStage "setup_offline"
 $portableStageDir = Join-Path $tempStage "portable"
-New-Item -ItemType Directory -Force -Path $launcherTemp, $uninstTemp, $publishDir, $portableStageDir | Out-Null
+New-Item -ItemType Directory -Force -Path $launcherTemp, $uninstTemp, $portableStageDir | Out-Null
 
 try {
     $fileVer = Get-PeFileVersion -SemVer $Version
@@ -248,20 +278,17 @@ try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $payloadZip = Join-Path $tempStage "payload.zip"
     [System.IO.Compression.ZipFile]::CreateFromDirectory($buildSource, $payloadZip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
-
-    $setupArgs = @("publish", $installerProj, "-c", "Release", "-r", "win-x64", "--self-contained", "true", "-t:Rebuild,Publish",
-        "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:EnableCompressionInSingleFile=true",
-        "-p:TreatWarningsAsErrors=true", "-p:DebugType=none", "-p:DebugSymbols=false",
-        "-p:InstallerVersion=$Version", "-p:FileVersion=$fileVer", "-p:InstallerPayloadZip=$payloadZip", "-o", $publishDir) + $extraAutoProp
-    & dotnet @setupArgs
-    if ($LASTEXITCODE -ne 0) { throw "Setup EXE publish failed ($LASTEXITCODE)." }
-    $builtExe = Join-Path $publishDir "Housekeeping.Installer.exe"
-    if (-not (Test-Path -LiteralPath $builtExe)) { throw "Expected installer missing: $builtExe" }
+    $templateManifest = Join-Path $devRoot "Housekeeping.Installer\installer.manifest.json"
+    $onlineManifestPath = Join-Path $tempStage "online.manifest.json"
+    $offlineManifestPath = Join-Path $tempStage "offline.manifest.json"
+    $portableName = "Housekeeping-v$Version-win-x64-Portable.zip"
 
     if ($TestAutomationBuild) {
+        Write-StampedSetupManifest -TemplatePath $templateManifest -OutPath $offlineManifestPath -DeliveryKind "offlineSetup" -PortableName $portableName -PortableSize 0 -PortableSha256 ""
+        $builtAutoExe = Publish-SetupBinary -InstallerProj $installerProj -FileVer $fileVer -ManifestPath $offlineManifestPath -PayloadZipPath $payloadZip -OutDir $offlinePublishDir -ExtraProps $extraAutoProp
         $autoDir = Split-Path -Parent $OutputExePath
         if (-not [string]::IsNullOrWhiteSpace($autoDir)) { New-Item -ItemType Directory -Force -Path $autoDir | Out-Null }
-        Copy-Item -LiteralPath $builtExe -Destination $OutputExePath -Force
+        Copy-Item -LiteralPath $builtAutoExe -Destination $OutputExePath -Force
         if (-not $SkipSigning) { Invoke-SignBinary -TargetPath $OutputExePath -PreferredThumbprint $CertThumbprint }
         $verAuto = (& $OutputExePath --version 2>&1 | Out-String).Trim()
         if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($verAuto)) { throw "Automation --version check failed: $verAuto" }
@@ -271,12 +298,9 @@ try {
 
     if (Test-Path -LiteralPath $verReleasesDir) { Remove-Item -LiteralPath $verReleasesDir -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $verReleasesDir | Out-Null
-    $targetExePath = Join-Path $verReleasesDir "Housekeeping-Setup-v$Version-win-x64.exe"
-    $portableZipPath = Join-Path $verReleasesDir "Housekeeping-v$Version-win-x64-Portable.zip"
-    Copy-Item -LiteralPath $builtExe -Destination $targetExePath -Force
-    if (-not $SkipSigning) { Invoke-SignBinary -TargetPath $targetExePath -PreferredThumbprint $CertThumbprint }
-    $verOut = (& $targetExePath --version 2>&1 | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($verOut)) { throw "Setup --version check failed: $verOut" }
+    $onlineExePath = Join-Path $verReleasesDir "Housekeeping-Setup-v$Version-win-x64.exe"
+    $offlineExePath = Join-Path $verReleasesDir "Housekeeping-Offline-Setup-v$Version-win-x64.exe"
+    $portableZipPath = Join-Path $verReleasesDir $portableName
 
     $userGuidePath = Join-Path $devRoot "docs\USER_GUIDE.md"
     $rawGuide = if (Test-Path -LiteralPath $userGuidePath) { Get-Content -LiteralPath $userGuidePath -Raw -Encoding UTF8 }
@@ -286,8 +310,10 @@ try {
 
     $changelogRaw = ""
     foreach ($docName in @("FEATURES.md", "CHANGELOG.md")) {
-        $docSrc = Join-Path $projectRoot $docName
-        if (Test-Path -LiteralPath $docSrc) {
+        # Root slimming moved FEATURES.md into Dev\docs\; prefer the outer root, then fall back to Dev\docs\.
+        $docSrc = @((Join-Path $projectRoot $docName), (Join-Path $devRoot "docs\$docName")) |
+            Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if ($docSrc) {
             $rawDoc = Get-Content -LiteralPath $docSrc -Raw -Encoding UTF8
             if ($docName -eq "CHANGELOG.md") { $changelogRaw = $rawDoc }
             Write-Utf8NoBom -Path (Join-Path $verReleasesDir $docName) -Content (Convert-ToSanitizedReleaseMarkdown -RawText $rawDoc -Kind $docName.Replace(".md", "") -Ver $Version)
@@ -306,10 +332,28 @@ try {
     }
     Remove-StagingJunkAndCheckGuards -RootPath $portableStageDir -DisallowAutomation
     [System.IO.Compression.ZipFile]::CreateFromDirectory($portableStageDir, $portableZipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+    $portableSize = (Get-Item -LiteralPath $portableZipPath).Length
+    $portableSha256 = (Get-FileHash -LiteralPath $portableZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+
+    # Online Setup pins the exact Portable.zip bytes; Offline Setup embeds the payload and never touches the network.
+    Write-StampedSetupManifest -TemplatePath $templateManifest -OutPath $onlineManifestPath -DeliveryKind "onlineSetup" -PortableName $portableName -PortableSize $portableSize -PortableSha256 $portableSha256
+    Write-StampedSetupManifest -TemplatePath $templateManifest -OutPath $offlineManifestPath -DeliveryKind "offlineSetup" -PortableName $portableName -PortableSize $portableSize -PortableSha256 $portableSha256
+    $builtOnlineExe = Publish-SetupBinary -InstallerProj $installerProj -FileVer $fileVer -ManifestPath $onlineManifestPath -PayloadZipPath "" -OutDir $onlinePublishDir -ExtraProps @()
+    Copy-Item -LiteralPath $builtOnlineExe -Destination $onlineExePath -Force
+    $builtOfflineExe = Publish-SetupBinary -InstallerProj $installerProj -FileVer $fileVer -ManifestPath $offlineManifestPath -PayloadZipPath $payloadZip -OutDir $offlinePublishDir -ExtraProps @()
+    Copy-Item -LiteralPath $builtOfflineExe -Destination $offlineExePath -Force
+
+    foreach ($exePath in @($onlineExePath, $offlineExePath)) {
+        if (-not $SkipSigning) { Invoke-SignBinary -TargetPath $exePath -PreferredThumbprint $CertThumbprint }
+        $verOut = (& $exePath --version 2>&1 | Out-String).Trim()
+        if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($verOut)) { throw "Setup --version check failed on '$exePath': $verOut" }
+    }
+    $verifyOut = (& $offlineExePath --verify 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) { throw "Offline Setup --verify failed ($LASTEXITCODE): $verifyOut" }
 
     $releaseTool = Resolve-BuildReleaseTool -ExplicitPath $BuildReleaseToolPath
     if (-not $releaseTool) { throw "build_release_universal.py not found (pass -BuildReleaseToolPath or set FOUNDATION_TOOLS_DIR)." }
-    & python $releaseTool $verReleasesDir --regen-sums --allow-portable-zip
+    & python $releaseTool $verReleasesDir --regen-sums --allow-dual-installer
     if ($LASTEXITCODE -ne 0) { throw "build_release_universal.py failed for '$verReleasesDir' ($LASTEXITCODE)." }
 
     if (Test-Path -LiteralPath $latestDir) { Remove-Item -LiteralPath $latestDir -Recurse -Force }
@@ -319,7 +363,7 @@ try {
         try { New-Item -ItemType HardLink -Path $dst -Value $fileItem.FullName | Out-Null }
         catch { Copy-Item -LiteralPath $fileItem.FullName -Destination $dst -Force }
     }
-    & python $releaseTool $latestDir --allow-portable-zip
+    & python $releaseTool $latestDir --allow-dual-installer
     if ($LASTEXITCODE -ne 0) { throw "build_release_universal.py failed for '$latestDir' ($LASTEXITCODE)." }
 
     if ((Split-Path -Leaf $projectsRoot) -ieq $expectedProjectsLeaf) {
@@ -338,7 +382,7 @@ try {
         else { Join-Path $env:USERPROFILE ".gemini\config\skills\dev\scripts\audit_installer.ps1" }
     $canAuditLayout = ((Split-Path -Leaf $projectsRoot) -ieq $expectedProjectsLeaf) -or (-not [string]::IsNullOrWhiteSpace($AuditInstallerScript))
     if ((Test-Path -LiteralPath $auditor) -and -not $SkipSigning -and $canAuditLayout) {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $auditor -InstallerPath $verReleasesDir -StagingDir $buildSource -ExpectedVersion $Version -ReleaseLayoutMode SingleSetup7 -VerifyChecksums
+        & powershell -NoProfile -ExecutionPolicy Bypass -File $auditor -InstallerPath $verReleasesDir -StagingDir $buildSource -ExpectedVersion $Version -ReleaseLayoutMode DualSetup8 -RequireDualInstaller -VerifyChecksums
         if ($LASTEXITCODE -ne 0) { throw "audit_installer.ps1 failed for '$verReleasesDir' ($LASTEXITCODE)." }
     } elseif ($SkipSigning) {
         Write-Warning "Skipping audit_installer.ps1 Authenticode verification because -SkipSigning was specified."
@@ -365,7 +409,7 @@ try {
             }
         }
     }
-    Write-Host "Packaged 7-file release bundle ready: $verReleasesDir -> $latestDir" -ForegroundColor Green
+    Write-Host "Packaged 8-file dual-installer bundle ready: $verReleasesDir -> $latestDir" -ForegroundColor Green
 } finally {
     if (Test-Path -LiteralPath $tempStage) { Remove-Item -LiteralPath $tempStage -Recurse -Force -ErrorAction SilentlyContinue }
 }

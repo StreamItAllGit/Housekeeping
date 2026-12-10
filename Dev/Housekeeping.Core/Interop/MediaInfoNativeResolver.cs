@@ -40,6 +40,18 @@ namespace Housekeeping.Interop
                 ? explicitOverridePath
                 : Environment.GetEnvironmentVariable("HOUSEKEEPING_MEDIAINFO_PATH");
 
+            // A configured override that points nowhere is a misconfiguration; report it instead of
+            // silently falling through to a bundled or PATH copy the user did not ask for.
+            if (!string.IsNullOrWhiteSpace(overridePath) && !OverrideTargetExists(overridePath))
+            {
+                return new ToolResolutionResult(
+                    "MediaInfo.dll",
+                    IsAvailable: false,
+                    ResolvedPath: null,
+                    ToolResolutionSource.MissingFallback,
+                    $"Configured MediaInfo override '{overridePath}' does not exist.");
+            }
+
             string appBaseDir = AppContext.BaseDirectory;
             string[] extraDirs = BuildExtraSearchDirectories(appBaseDir);
 
@@ -133,6 +145,12 @@ namespace Housekeeping.Interop
             }
 
             return null;
+        }
+
+        private static bool OverrideTargetExists(string overridePath)
+        {
+            string trimmed = overridePath.Trim().Trim('"');
+            return File.Exists(trimmed) || File.Exists(Path.Combine(trimmed, "MediaInfo.dll"));
         }
 
         private static string[] BuildExtraSearchDirectories(string appBaseDir)
