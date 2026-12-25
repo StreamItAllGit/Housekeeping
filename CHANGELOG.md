@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+### Changed
+- **Workspace Hygiene (`/clean` -- 2026-12-13)**: purged 15.71 MB of disposable caches; created version snapshot Housekeeping-v0.2.2-2026-12-13.7z.
 ---
 
 ## [0.2.2] - 2026-12-10
