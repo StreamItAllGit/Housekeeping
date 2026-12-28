@@ -10,6 +10,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Housekeeping.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="Foundation.Core">
       <HintPath>..\lib\Foundation.Core.dll</HintPath>
     </Reference>

@@ -327,6 +327,12 @@ namespace Housekeeping.Services.Modules
             }
 
             string newFile = BuildOutputTierFilePath(foundFile, sourceTag, cfg.MasterFileTag, resCode);
+            if (!IsSafeTranscodeOutputPath(foundFile, newFile, cfg.MasterFileTag, out string unsafeReason))
+            {
+                ctx.Log("ERROR", $"  -> [Guard] Refusing to encode {resCode}: {unsafeReason} (Source: '{foundFile.Name}' -> Target: '{Path.GetFileName(newFile)}')");
+                ctx.Stats.Errors++;
+                return;
+            }
             if (NetworkSafetyService.PurgeZeroByteFileIfExists(newFile))
             {
                 ctx.Log("WARN", $"  -> Purged 0-byte invalid output stub before re-encoding: {Path.GetFileName(newFile)}");
@@ -443,39 +449,70 @@ namespace Housekeeping.Services.Modules
             }
         }
 
-        private static string BuildOutputTierFilePath(FileInfo foundFile, string sourceTag, string masterTag, string resCode)
+        internal static string BuildOutputTierFilePath(FileInfo foundFile, string sourceTag, string masterTag, string resCode)
         {
-            string full = foundFile.FullName;
-            string combinedMarker = $"{sourceTag} {masterTag}".Trim();
-            int markerIdx = !string.IsNullOrWhiteSpace(combinedMarker)
-                ? full.IndexOf(combinedMarker, StringComparison.OrdinalIgnoreCase)
-                : -1;
-
-            if (markerIdx < 0 && !string.IsNullOrWhiteSpace(masterTag))
-                markerIdx = full.IndexOf(masterTag, StringComparison.OrdinalIgnoreCase);
+            string dir = foundFile.DirectoryName ?? "";
+            string fileName = foundFile.Name;
+            string ext = foundFile.Extension;
+            var (markerIdx, matchedLen) = FindMasterMarkerInFileName(fileName, sourceTag, masterTag);
 
             if (markerIdx >= 0)
             {
-                string prefix = full.Substring(0, markerIdx);
-                if (full.Contains('{'))
-                {
-                    int braceIdx = full.IndexOf('{');
-                    string editionSuffix = " " + full.Substring(braceIdx);
-                    return $"{prefix}{sourceTag} ({resCode}){editionSuffix}";
-                }
-                return $"{prefix}{sourceTag} ({resCode}){foundFile.Extension}";
+                string prefix = fileName.Substring(0, markerIdx);
+                string afterMarker = fileName.Substring(markerIdx + matchedLen);
+                string outputName = $"{prefix}{sourceTag} ({resCode}){afterMarker}";
+                return Path.Combine(dir, outputName);
             }
 
-            string dir = foundFile.DirectoryName ?? "";
-            string baseName = Path.GetFileNameWithoutExtension(foundFile.Name);
+            string baseName = Path.GetFileNameWithoutExtension(fileName);
             int baseBraceIdx = baseName.IndexOf('{');
             if (baseBraceIdx > 0)
             {
                 string cleanStem = baseName.Substring(0, baseBraceIdx).TrimEnd();
                 string editionPart = baseName.Substring(baseBraceIdx);
-                return Path.Combine(dir, $"{cleanStem} ({resCode}) {editionPart}{foundFile.Extension}");
+                return Path.Combine(dir, $"{cleanStem} ({resCode}) {editionPart}{ext}");
             }
-            return Path.Combine(dir, $"{baseName} ({resCode}){foundFile.Extension}");
+            return Path.Combine(dir, $"{baseName} ({resCode}){ext}");
+        }
+
+        internal static bool IsSafeTranscodeOutputPath(FileInfo sourceFile, string candidateOutputPath, string? masterTag, out string reason)
+        {
+            string outName = Path.GetFileName(candidateOutputPath);
+            if (string.IsNullOrWhiteSpace(outName))
+            {
+                reason = "output filename is empty";
+                return false;
+            }
+            if (string.Equals(outName, sourceFile.Name, StringComparison.OrdinalIgnoreCase))
+            {
+                reason = "output filename matches source master filename";
+                return false;
+            }
+            if (!string.IsNullOrWhiteSpace(masterTag) && outName.Contains(masterTag, StringComparison.OrdinalIgnoreCase))
+            {
+                reason = $"output filename still contains master tag '{masterTag}'";
+                return false;
+            }
+            reason = string.Empty;
+            return true;
+        }
+
+        private static (int Index, int Length) FindMasterMarkerInFileName(string fileName, string sourceTag, string masterTag)
+        {
+            string combinedMarker = $"{sourceTag} {masterTag}".Trim();
+            if (!string.IsNullOrWhiteSpace(combinedMarker))
+            {
+                int idx = fileName.IndexOf(combinedMarker, StringComparison.OrdinalIgnoreCase);
+                if (idx >= 0) return (idx, combinedMarker.Length);
+            }
+
+            if (!string.IsNullOrWhiteSpace(masterTag))
+            {
+                int idx = fileName.IndexOf(masterTag, StringComparison.OrdinalIgnoreCase);
+                if (idx >= 0) return (idx, masterTag.Length);
+            }
+
+            return (-1, 0);
         }
 
         private static async Task ProcessLanguageEditionRulesAsync(
@@ -499,6 +536,12 @@ namespace Housekeeping.Services.Modules
 
                 string resCode = string.IsNullOrWhiteSpace(langRule.TargetResolutionTag) ? "480p" : langRule.TargetResolutionTag;
                 string newFile = BuildLanguageEditionPath(foundFile, sourceTag, cfg.MasterFileTag, resCode, langRule.LanguageFolderPrefix, langRule.LanguageCode);
+                if (!IsSafeTranscodeOutputPath(foundFile, newFile, cfg.MasterFileTag, out string unsafeLangReason))
+                {
+                    ctx.Log("ERROR", $"  -> [Guard] Refusing to encode {langRule.LanguageCode} {resCode} edition: {unsafeLangReason} (Source: '{foundFile.Name}' -> Target: '{Path.GetFileName(newFile)}')");
+                    ctx.Stats.Errors++;
+                    continue;
+                }
 
                 string targetDir = Path.GetDirectoryName(newFile) ?? "";
                 if (!await ctx.NetworkSafety.EnsureDirectoryReachableAsync(targetDir, $"MediaTranscoder ({langRule.LanguageCode})", createIfRootExists: true, ct))
@@ -599,7 +642,7 @@ namespace Housekeeping.Services.Modules
             }
         }
 
-        private static string BuildLanguageEditionPath(
+        internal static string BuildLanguageEditionPath(
             FileInfo foundFile,
             string sourceTag,
             string masterTag,
@@ -607,47 +650,66 @@ namespace Housekeeping.Services.Modules
             string languageFolderPrefix,
             string languageCode)
         {
-            string full = foundFile.FullName;
-            string combinedMarker = $"{sourceTag} {masterTag}".Trim();
-            int markerIdx = !string.IsNullOrWhiteSpace(combinedMarker)
-                ? full.IndexOf(combinedMarker, StringComparison.OrdinalIgnoreCase)
-                : -1;
+            string dir = foundFile.DirectoryName ?? "";
+            string fileName = foundFile.Name;
+            string ext = foundFile.Extension;
+            var (markerIdx, matchedLen) = FindMasterMarkerInFileName(fileName, sourceTag, masterTag);
 
-            if (markerIdx < 0 && !string.IsNullOrWhiteSpace(masterTag))
-                markerIdx = full.IndexOf(masterTag, StringComparison.OrdinalIgnoreCase);
-
-            string newFile;
+            string newFileName;
             if (markerIdx >= 0)
             {
-                string prefix = full.Substring(0, markerIdx);
-                if (full.Contains('{'))
+                string prefix = fileName.Substring(0, markerIdx);
+                string afterMarker = fileName.Substring(markerIdx + matchedLen);
+                string editionAddition = $"{sourceTag} - {languageCode}";
+
+                if (TryAppendToFirstBraceBlock(afterMarker, editionAddition, out string updatedAfter))
                 {
-                    int braceIdx = full.IndexOf('{');
-                    string editionCode = " " + full.Substring(braceIdx).Replace("}", $", {sourceTag} - {languageCode}}}");
-                    newFile = $"{prefix}{sourceTag} ({resCode}){editionCode}";
+                    newFileName = $"{prefix}{sourceTag} ({resCode}){updatedAfter}";
+                }
+                else if (TryAppendToFirstBraceBlock(prefix, editionAddition, out string updatedPrefix))
+                {
+                    newFileName = $"{updatedPrefix}{sourceTag} ({resCode}){afterMarker}";
                 }
                 else
                 {
-                    newFile = $"{prefix}{sourceTag} ({resCode}) {{edition-{sourceTag} - {languageCode}}}{foundFile.Extension}";
+                    string afterStem = ext.Length > 0 && afterMarker.EndsWith(ext, StringComparison.OrdinalIgnoreCase)
+                        ? afterMarker.Substring(0, afterMarker.Length - ext.Length)
+                        : afterMarker;
+                    newFileName = $"{prefix}{sourceTag} ({resCode}){afterStem} {{edition-{editionAddition}}}{ext}";
                 }
             }
             else
             {
-                string dir = foundFile.DirectoryName ?? "";
-                string baseName = Path.GetFileNameWithoutExtension(foundFile.Name);
-                newFile = Path.Combine(dir, $"{baseName} ({resCode}) {{edition-{languageCode}}}{foundFile.Extension}");
+                string baseName = Path.GetFileNameWithoutExtension(fileName);
+                newFileName = $"{baseName} ({resCode}) {{edition-{languageCode}}}{ext}";
             }
 
             if (!string.IsNullOrWhiteSpace(languageFolderPrefix))
             {
-                if (newFile.Contains("\\TV Shows\\", StringComparison.OrdinalIgnoreCase))
-                    newFile = newFile.Replace("\\TV Shows\\", $"\\{languageFolderPrefix} TV Shows\\", StringComparison.OrdinalIgnoreCase);
+                if (dir.Contains("\\TV Shows\\", StringComparison.OrdinalIgnoreCase))
+                    dir = dir.Replace("\\TV Shows\\", $"\\{languageFolderPrefix} TV Shows\\", StringComparison.OrdinalIgnoreCase);
 
-                if (newFile.Contains("\\Movies\\", StringComparison.OrdinalIgnoreCase))
-                    newFile = newFile.Replace("\\Movies\\", $"\\{languageFolderPrefix} Movies\\", StringComparison.OrdinalIgnoreCase);
+                if (dir.Contains("\\Movies\\", StringComparison.OrdinalIgnoreCase))
+                    dir = dir.Replace("\\Movies\\", $"\\{languageFolderPrefix} Movies\\", StringComparison.OrdinalIgnoreCase);
             }
 
-            return newFile;
+            return Path.Combine(dir, newFileName);
+        }
+
+        private static bool TryAppendToFirstBraceBlock(string segment, string addition, out string updated)
+        {
+            int openIdx = segment.IndexOf('{');
+            if (openIdx >= 0)
+            {
+                int closeIdx = segment.IndexOf('}', openIdx + 1);
+                if (closeIdx > openIdx)
+                {
+                    updated = $"{segment.Substring(0, closeIdx)}, {addition}{segment.Substring(closeIdx)}";
+                    return true;
+                }
+            }
+            updated = segment;
+            return false;
         }
     }
 }
