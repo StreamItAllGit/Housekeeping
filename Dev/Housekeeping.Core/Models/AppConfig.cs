@@ -979,9 +979,9 @@ namespace Housekeeping.Models
         private string _tierName = "";
         private string _sourceTagsCsv = "";
         private int _maxSourceHeightPx = 1080;
-        private string _profile144p = "Tier_144p";
-        private string _profile240p = "Tier_240p";
-        private string _profile360p = "Tier_360p";
+        private string _profile144p = DisabledOption;
+        private string _profile240p = DisabledOption;
+        private string _profile360p = DisabledOption;
         private string _profile480p = "Tier_480p";
         private string _profile720p = DisabledOption;
         private string _profile1080p = DisabledOption;
@@ -1121,11 +1121,11 @@ namespace Housekeeping.Models
         public List<SourceQualityTierRule> SourceTiers { get; set; } = new();
         public List<LanguageEditionRule> LanguageEditionRules { get; set; } = new();
 
-        public bool Enable144p { get; set; } = true;
-        public bool Enable240p { get; set; } = true;
-        public bool Enable360p { get; set; } = true;
+        public bool Enable144p { get; set; } = false;
+        public bool Enable240p { get; set; } = false;
+        public bool Enable360p { get; set; } = false;
         public bool Enable480p { get; set; } = true;
-        public bool Enable720p { get; set; } = true;
+        public bool Enable720p { get; set; } = false;
         public bool Enable1080p { get; set; } = true;
         public bool Enable4K { get; set; } = true;
 
@@ -1140,6 +1140,13 @@ namespace Housekeeping.Models
             DrivesToScan = new(),
             CustomFoldersToScan = new(),
             Extensions = new() { "mkv", "mp4", "avi" },
+            Enable144p = false,
+            Enable240p = false,
+            Enable360p = false,
+            Enable480p = true,
+            Enable720p = false,
+            Enable1080p = true,
+            Enable4K = true,
             SourceTiers = new()
             {
                 new()
@@ -1148,9 +1155,9 @@ namespace Housekeeping.Models
                     TierName = "SD / DVD Tier",
                     SourceTagsCsv = "DVD, SD",
                     MaxSourceHeightPx = 576,
-                    Profile144p = "Tier_144p",
-                    Profile240p = "Tier_240p",
-                    Profile360p = "Tier_360p",
+                    Profile144p = SourceQualityTierRule.DisabledOption,
+                    Profile240p = SourceQualityTierRule.DisabledOption,
+                    Profile360p = SourceQualityTierRule.DisabledOption,
                     Profile480p = "Tier_480p",
                     Profile720p = SourceQualityTierRule.DisabledOption,
                     Profile1080p = SourceQualityTierRule.DisabledOption,
@@ -1162,11 +1169,11 @@ namespace Housekeeping.Models
                     TierName = "HD / Blu-Ray Tier",
                     SourceTagsCsv = "BR, BluRay, BDRip, HD",
                     MaxSourceHeightPx = 1080,
-                    Profile144p = "Tier_144p",
-                    Profile240p = "Tier_240p",
-                    Profile360p = "Tier_360p",
+                    Profile144p = SourceQualityTierRule.DisabledOption,
+                    Profile240p = SourceQualityTierRule.DisabledOption,
+                    Profile360p = SourceQualityTierRule.DisabledOption,
                     Profile480p = "Tier_480p",
-                    Profile720p = "Tier_720p",
+                    Profile720p = SourceQualityTierRule.DisabledOption,
                     Profile1080p = "Tier_1080p",
                     Profile4K = SourceQualityTierRule.DisabledOption
                 },
@@ -1176,11 +1183,11 @@ namespace Housekeeping.Models
                     TierName = "UHD / 4K Tier",
                     SourceTagsCsv = "UHD, 4K, 2160p",
                     MaxSourceHeightPx = 4320,
-                    Profile144p = "Tier_144p",
-                    Profile240p = "Tier_240p",
-                    Profile360p = "Tier_360p",
+                    Profile144p = SourceQualityTierRule.DisabledOption,
+                    Profile240p = SourceQualityTierRule.DisabledOption,
+                    Profile360p = SourceQualityTierRule.DisabledOption,
                     Profile480p = "Tier_480p",
-                    Profile720p = "Tier_720p",
+                    Profile720p = SourceQualityTierRule.DisabledOption,
                     Profile1080p = "Tier_1080p",
                     Profile4K = "Tier_4K"
                 }

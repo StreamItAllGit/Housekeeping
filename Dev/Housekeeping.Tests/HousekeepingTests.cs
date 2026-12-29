@@ -388,6 +388,8 @@ namespace Housekeeping.Tests
         public void SourceQualityTierRule_AllowsDifferentHandBrakeProfiles_PerSourceAndResolutionTier()
         {
             var cfg = MediaTranscoderConfig.CreateDefault();
+            cfg.Enable360p = true;
+            cfg.Enable720p = true;
             var dvdTier = new SourceQualityTierRule
             {
                 Enabled = true,
@@ -426,6 +428,29 @@ namespace Housekeeping.Tests
             Assert.Equal(("480p", "HB_BR_480p"), brActive[0]);
             Assert.Equal(("720p", "HB_BR_720p"), brActive[1]);
             Assert.Equal(("1080p", "HB_BR_1080p"), brActive[2]);
+        }
+
+        [Fact]
+        public void MediaTranscoderConfig_CreateDefault_UsesStreamlinedThreeTierLadder()
+        {
+            var cfg = MediaTranscoderConfig.CreateDefault();
+
+            Assert.False(cfg.Enable144p);
+            Assert.False(cfg.Enable240p);
+            Assert.False(cfg.Enable360p);
+            Assert.True(cfg.Enable480p);
+            Assert.False(cfg.Enable720p);
+            Assert.True(cfg.Enable1080p);
+            Assert.True(cfg.Enable4K);
+
+            var dvdProfiles = cfg.SourceTiers.Single(t => t.TierName == "SD / DVD Tier").GetActiveResolutionProfiles(cfg);
+            Assert.Equal(new[] { ("480p", "Tier_480p") }, dvdProfiles);
+
+            var brProfiles = cfg.SourceTiers.Single(t => t.TierName == "HD / Blu-Ray Tier").GetActiveResolutionProfiles(cfg);
+            Assert.Equal(new[] { ("480p", "Tier_480p"), ("1080p", "Tier_1080p") }, brProfiles);
+
+            var uhdProfiles = cfg.SourceTiers.Single(t => t.TierName == "UHD / 4K Tier").GetActiveResolutionProfiles(cfg);
+            Assert.Equal(new[] { ("480p", "Tier_480p"), ("1080p", "Tier_1080p"), ("4K", "Tier_4K") }, uhdProfiles);
         }
 
         [Fact]
